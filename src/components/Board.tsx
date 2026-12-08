@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { STAGES, type Applicant, type Stage } from "../domain/schemas";
 import { visibleInStage, type BoardFilters } from "../lib/filters";
 import type { UIStrings } from "../lib/i18n";
@@ -14,7 +15,13 @@ interface Props {
 
 export function Board({ applicants, now, strings, filters, onMove, onOpen }: Props) {
   return (
-    <div className="board" data-testid="board" role="region" aria-label={strings.boardHeading}>
+    <div
+      className="board"
+      data-testid="board"
+      role="region"
+      aria-label={strings.boardHeading}
+      style={{ "--stage-count": STAGES.length } as CSSProperties}
+    >
       {STAGES.map((stage) => (
         <Column
           key={stage}

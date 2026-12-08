@@ -56,7 +56,7 @@ textarea {
 }
 
 .app {
-  max-width: 72rem;
+  max-width: 100rem;
   margin: 0 auto;
   padding: 1rem 1rem 3rem;
 }
@@ -166,16 +166,44 @@ textarea {
 }
 
 .board {
-  display: flex;
-  gap: 0.85rem;
+  --board-gap: 0.85rem;
+  /* Narrow screens: one stage per swipe, with a slice of the next column showing. */
+  --board-column-min: min(16rem, 78%);
+  /* Containing block for the visually hidden labels inside cards, so they scroll
+     with the board instead of widening the whole page. */
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(var(--board-column-min), 1fr);
+  gap: var(--board-gap);
   overflow-x: auto;
-  padding: 0.15rem 0 0.75rem;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity;
+  /* Snap to the padded edge, so the first column lines up with the toolbar above. */
+  scroll-padding-inline: 0.5rem;
+  /* Room for the card shadows so the scroll box does not clip them. */
+  padding: 0.5rem 0.5rem 0.9rem;
+  margin-inline: -0.5rem;
   align-items: stretch;
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) transparent;
+}
+
+/* Desktop: all stages share the width equally, so no column is cut off.
+   Needs: stages * 11rem + gaps + page padding, about 1136px for six stages. */
+@media (min-width: 72rem) {
+  .board {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    grid-template-columns: repeat(var(--stage-count, 6), minmax(0, 1fr));
+    overflow-x: visible;
+    scroll-snap-type: none;
+  }
 }
 
 .board-column {
-  flex: 1 0 16rem;
-  min-width: 16rem;
+  min-width: 0;
+  scroll-snap-align: start;
   border: 2px solid var(--border);
   border-radius: 0.85rem;
   background: var(--bg);

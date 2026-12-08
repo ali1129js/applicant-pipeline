@@ -25,3 +25,17 @@ Search, role, rating and sort are not only React state. They are written to the 
 The filter helpers are pure (`parseFilters`, `serializeFilters`, `matchesFilters`, `sortApplicants`). The toolbar only renders them. That keeps the shareable URL honest and easy to test without mounting the whole app.
 
 See `src/lib/filters.ts`, `src/components/Toolbar.tsx` and `src/test/filters.test.ts`.
+
+## Why `minmax(0, 1fr)` and not `1fr`
+
+The board used to be a flex row whose columns had `flex: 1 0 16rem` and `min-width: 16rem`. Six stages at 16rem, plus gaps, need about 1600px, but the page was capped at 72rem (1152px). So the columns could not shrink, and the board showed four stages and a sliver of a fifth on every desktop width.
+
+The fix turns the board into a grid and, from 72rem up, sets `grid-template-columns: repeat(var(--stage-count), minmax(0, 1fr))`. `Board.tsx` writes `--stage-count` from `STAGES.length`, so adding a stage keeps the columns even without touching the CSS. The page cap also went up to 100rem, so wide screens give the columns more room instead of leaving empty margins.
+
+`1fr` is shorthand for `minmax(auto, 1fr)`. The `auto` minimum is the track's min-content size: the widest thing inside that cannot wrap, such as a long name, a `<select>` or a button. If that is wider than an equal share, the track grows past its share and pushes the later columns out of view. This is the min-content trap. `minmax(0, 1fr)` sets the minimum to 0, so every track gets exactly the same share and long content wraps inside its column. Flex items have the same default (`min-width: auto`), which is why `.board-column` now says `min-width: 0`.
+
+Below 72rem, six equal columns would be too narrow to read, so the board goes back to sideways scrolling on purpose. The columns are `min(16rem, 78%)` wide, which leaves a slice of the next stage visible as a scroll hint, and `scroll-snap-type: x proximity` helps a swipe land on a column.
+
+One hidden trap: the visually hidden labels inside cards (`<span class="sr-only">`, `position: absolute`) were positioned against the page, not the board, because no ancestor was positioned. On narrow screens they sat at their place in the scrolled-away columns and made the whole page scroll sideways. `position: relative` on `.board` makes the board their containing block, so they stay inside its scroll area.
+
+See `src/index.css` (`.board`), `src/components/Board.tsx` and `src/test/board-columns.test.tsx`.
