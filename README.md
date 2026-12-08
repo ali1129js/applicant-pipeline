@@ -10,7 +10,7 @@ A hiring pipeline board for the fictional company **Demo Talent GmbH**. Every ap
 
 ## Features
 
-- Six stages (Applied, Screening, Interview, Offer, Hired, Rejected) as a horizontally scrolling board.
+- Six stages (Applied, Screening, Interview, Offer, Hired, Rejected). From 1152px up, all six columns share the width and are fully visible; on narrower screens the board scrolls sideways with snap.
 - Cards can be moved by drag and drop or with a labelled stage select, so the board stays usable from the keyboard.
 - Rejecting someone asks for a reason. Hired is a terminal stage.
 - A detail drawer shows the profile, stage history, notes and rating. Focus stays in the drawer and Escape closes it.
