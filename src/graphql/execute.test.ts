@@ -4,9 +4,13 @@ import { runGraphql } from "./execute";
 
 const NOW = new Date("2026-11-22T12:00:00.000Z");
 
-function applicant(over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">): Applicant {
+function applicant(
+  over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">,
+): Applicant {
   const entered =
-    over.stageEnteredAt ?? over.history[over.history.length - 1]?.enteredAt ?? "2026-11-01T08:00:00.000Z";
+    over.stageEnteredAt ??
+    over.history[over.history.length - 1]?.enteredAt ??
+    "2026-11-01T08:00:00.000Z";
   return applicantSchema.parse({
     name: over.name ?? over.id,
     email: `${over.id}@example.com`,
@@ -35,7 +39,11 @@ describe("in-browser GraphQL layer", () => {
         id: "b",
         stage: "screening",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-05T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-05T08:00:00.000Z",
+          },
           { stage: "screening", enteredAt: "2026-11-05T08:00:00.000Z" },
         ],
       }),
@@ -43,7 +51,10 @@ describe("in-browser GraphQL layer", () => {
     const result = runGraphql<{
       applicants: { id: string }[];
       applicant: { name: string; stage: string } | null;
-      stats: { total: number; conversions: { stage: string; reached: number; conversionPct: number | null }[] };
+      stats: {
+        total: number;
+        conversions: { stage: string; reached: number; conversionPct: number | null }[];
+      };
     }>(
       `query ($id: ID!) {
         applicants { id }
@@ -74,7 +85,9 @@ describe("in-browser GraphQL layer", () => {
       }),
     ];
     const original = rows;
-    const result = runGraphql<{ moveApplicant: { ok: boolean; error: string | null; applicant: { stage: string } } }>(
+    const result = runGraphql<{
+      moveApplicant: { ok: boolean; error: string | null; applicant: { stage: string } };
+    }>(
       `mutation { moveApplicant(id: "a", to: screening) { ok error applicant { stage } } }`,
       ctx(rows),
     );
@@ -99,7 +112,11 @@ describe("in-browser GraphQL layer", () => {
         id: "h",
         stage: "hired",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-02T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-02T08:00:00.000Z",
+          },
           { stage: "hired", enteredAt: "2026-11-02T08:00:00.000Z" },
         ],
       }),
@@ -111,7 +128,9 @@ describe("in-browser GraphQL layer", () => {
     expect(reject.data?.moveApplicant).toEqual({ ok: false, error: "rejected-needs-reason" });
     expect(reject.applicants[0]?.stage).toBe("applied");
 
-    const withReason = runGraphql<{ moveApplicant: { ok: boolean; applicant: { rejectionReason: string } } }>(
+    const withReason = runGraphql<{
+      moveApplicant: { ok: boolean; applicant: { rejectionReason: string } };
+    }>(
       `mutation { moveApplicant(id: "a", to: rejected, reason: "Skills gap") { ok applicant { rejectionReason } } }`,
       ctx(rows),
     );
@@ -155,9 +174,14 @@ describe("in-browser GraphQL layer", () => {
     );
     expect(cleared.data?.removeNote.notes).toEqual([]);
 
-    const reset = runGraphql<{ resetBoard: { id: string }[] }>(`mutation { resetBoard { id } }`, ctx(cleared.applicants));
+    const reset = runGraphql<{ resetBoard: { id: string }[] }>(
+      `mutation { resetBoard { id } }`,
+      ctx(cleared.applicants),
+    );
     expect(reset.errors).toBeUndefined();
     expect(reset.applicants.length).toBeGreaterThan(1);
-    expect(reset.applicants.map((row) => row.id)).not.toEqual(cleared.applicants.map((row) => row.id));
+    expect(reset.applicants.map((row) => row.id)).not.toEqual(
+      cleared.applicants.map((row) => row.id),
+    );
   });
 });

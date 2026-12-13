@@ -238,7 +238,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     statsConversionOf: (pct) => `${pct}% der vorherigen Stufe`,
     statsMedianDays: (days) => (days === 1 ? "1 Tag" : `${days} Tage`),
     statsNoMedian: "Noch keine Werte",
-    statsTotal: (count) => (count === 1 ? "1 Bewerbung insgesamt" : `${count} Bewerbungen insgesamt`),
-    graphqlNote: "Board-Änderungen laufen über ein GraphQL-Schema im Browser. Es gibt keinen Server.",
+    statsTotal: (count) =>
+      count === 1 ? "1 Bewerbung insgesamt" : `${count} Bewerbungen insgesamt`,
+    graphqlNote:
+      "Board-Änderungen laufen über ein GraphQL-Schema im Browser. Es gibt keinen Server.",
   },
 };

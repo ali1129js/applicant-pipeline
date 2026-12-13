@@ -7,9 +7,13 @@ import { STRINGS } from "../lib/i18n";
 const NOW = new Date("2026-11-22T12:00:00.000Z");
 const strings = STRINGS.en;
 
-function applicant(over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">): Applicant {
+function applicant(
+  over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">,
+): Applicant {
   const entered =
-    over.stageEnteredAt ?? over.history[over.history.length - 1]?.enteredAt ?? "2026-11-01T08:00:00.000Z";
+    over.stageEnteredAt ??
+    over.history[over.history.length - 1]?.enteredAt ??
+    "2026-11-01T08:00:00.000Z";
   return applicantSchema.parse({
     name: over.name ?? over.id,
     email: `${over.id}@example.com`,
@@ -35,7 +39,11 @@ describe("StatsStrip", () => {
         stage: "screening",
         roleId: "backend-engineer",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-05T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-05T08:00:00.000Z",
+          },
           { stage: "screening", enteredAt: "2026-11-05T08:00:00.000Z" },
         ],
       }),

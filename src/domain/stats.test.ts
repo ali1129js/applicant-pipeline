@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { applicantSchema, type Applicant } from "./schemas";
-import {
-  conversionByStage,
-  countByRole,
-  median,
-  medianDaysByStage,
-  pipelineStats,
-} from "./stats";
+import { conversionByStage, countByRole, median, medianDaysByStage, pipelineStats } from "./stats";
 
 const NOW = new Date("2026-11-22T12:00:00.000Z");
 
-function applicant(over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">): Applicant {
-  const entered = over.stageEnteredAt ?? over.history[over.history.length - 1]?.enteredAt ?? "2026-11-01T08:00:00.000Z";
+function applicant(
+  over: Partial<Applicant> & Pick<Applicant, "id" | "stage" | "history">,
+): Applicant {
+  const entered =
+    over.stageEnteredAt ??
+    over.history[over.history.length - 1]?.enteredAt ??
+    "2026-11-01T08:00:00.000Z";
   return applicantSchema.parse({
     name: over.name ?? over.id,
     email: `${over.id}@example.com`,
@@ -55,7 +54,11 @@ describe("conversionByStage", () => {
         id: "b",
         stage: "screening",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-05T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-05T08:00:00.000Z",
+          },
           { stage: "screening", enteredAt: "2026-11-05T08:00:00.000Z" },
         ],
       }),
@@ -63,10 +66,26 @@ describe("conversionByStage", () => {
         id: "c",
         stage: "hired",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-03T08:00:00.000Z" },
-          { stage: "screening", enteredAt: "2026-11-03T08:00:00.000Z", exitedAt: "2026-11-08T08:00:00.000Z" },
-          { stage: "interview", enteredAt: "2026-11-08T08:00:00.000Z", exitedAt: "2026-11-12T08:00:00.000Z" },
-          { stage: "offer", enteredAt: "2026-11-12T08:00:00.000Z", exitedAt: "2026-11-16T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-03T08:00:00.000Z",
+          },
+          {
+            stage: "screening",
+            enteredAt: "2026-11-03T08:00:00.000Z",
+            exitedAt: "2026-11-08T08:00:00.000Z",
+          },
+          {
+            stage: "interview",
+            enteredAt: "2026-11-08T08:00:00.000Z",
+            exitedAt: "2026-11-12T08:00:00.000Z",
+          },
+          {
+            stage: "offer",
+            enteredAt: "2026-11-12T08:00:00.000Z",
+            exitedAt: "2026-11-16T08:00:00.000Z",
+          },
           { stage: "hired", enteredAt: "2026-11-16T08:00:00.000Z" },
         ],
       }),
@@ -89,7 +108,11 @@ describe("medianDaysByStage and countByRole", () => {
         stage: "screening",
         roleId: "frontend-engineer",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-05T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-05T08:00:00.000Z",
+          },
           { stage: "screening", enteredAt: "2026-11-05T08:00:00.000Z" },
         ],
       }),
@@ -98,8 +121,16 @@ describe("medianDaysByStage and countByRole", () => {
         stage: "interview",
         roleId: "backend-engineer",
         history: [
-          { stage: "applied", enteredAt: "2026-11-01T08:00:00.000Z", exitedAt: "2026-11-11T08:00:00.000Z" },
-          { stage: "screening", enteredAt: "2026-11-11T08:00:00.000Z", exitedAt: "2026-11-13T08:00:00.000Z" },
+          {
+            stage: "applied",
+            enteredAt: "2026-11-01T08:00:00.000Z",
+            exitedAt: "2026-11-11T08:00:00.000Z",
+          },
+          {
+            stage: "screening",
+            enteredAt: "2026-11-11T08:00:00.000Z",
+            exitedAt: "2026-11-13T08:00:00.000Z",
+          },
           { stage: "interview", enteredAt: "2026-11-13T08:00:00.000Z" },
         ],
       }),
@@ -124,4 +155,3 @@ describe("medianDaysByStage and countByRole", () => {
     expect(stats.conversions[0]?.reached).toBe(2);
   });
 });
-

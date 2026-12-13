@@ -49,7 +49,9 @@ export function median(values: readonly number[]): number | null {
 }
 
 export function conversionByStage(applicants: readonly Applicant[]): StageConversion[] {
-  const reached = FUNNEL_STAGES.map((stage) => applicants.filter((row) => everReached(row, stage)).length);
+  const reached = FUNNEL_STAGES.map(
+    (stage) => applicants.filter((row) => everReached(row, stage)).length,
+  );
   return FUNNEL_STAGES.map((stage, index) => {
     const count = reached[index] ?? 0;
     const previous = index === 0 ? null : (reached[index - 1] ?? 0);
@@ -63,7 +65,11 @@ export function conversionByStage(applicants: readonly Applicant[]): StageConver
  * Days spent in a stage: completed visits from history, plus the current
  * tenure of anyone still in that stage.
  */
-export function daysInStageSamples(applicants: readonly Applicant[], stage: Stage, now: Date): number[] {
+export function daysInStageSamples(
+  applicants: readonly Applicant[],
+  stage: Stage,
+  now: Date,
+): number[] {
   const nowIso = now.toISOString();
   const samples: number[] = [];
   for (const applicant of applicants) {

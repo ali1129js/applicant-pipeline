@@ -25,7 +25,9 @@ export function StatsStrip({ applicants, now, strings }: Props) {
                 <span className="stats-label">{strings.stageLabel[row.stage]}</span>
                 <span>{strings.statsReached(row.reached)}</span>
                 {row.conversionPct !== null && (
-                  <span className="stats-muted">{strings.statsConversionOf(row.conversionPct)}</span>
+                  <span className="stats-muted">
+                    {strings.statsConversionOf(row.conversionPct)}
+                  </span>
                 )}
               </li>
             ))}

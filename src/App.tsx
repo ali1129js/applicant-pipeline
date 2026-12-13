@@ -172,7 +172,9 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
           cancelLabel={strings.resetCancel}
           onCancel={() => setConfirmReset(false)}
           onConfirm={() => {
-            const result = operate<{ resetBoard: { id: string }[] }>("mutation { resetBoard { id } }");
+            const result = operate<{ resetBoard: { id: string }[] }>(
+              "mutation { resetBoard { id } }",
+            );
             if (!result.errors) commit(result.applicants);
             setConfirmReset(false);
             setMoveMessage(null);

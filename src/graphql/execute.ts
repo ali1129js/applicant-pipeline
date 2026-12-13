@@ -32,10 +32,7 @@ const rootValue = {
   stats(_args: unknown, ctx: GraphqlContext) {
     return pipelineStats(ctx.applicants, ctx.now);
   },
-  moveApplicant(
-    args: { id: string; to: Stage; reason?: string | null },
-    ctx: GraphqlContext,
-  ) {
+  moveApplicant(args: { id: string; to: Stage; reason?: string | null }, ctx: GraphqlContext) {
     const current = ctx.applicants.find((row) => row.id === args.id);
     if (!current) return { ok: false, error: "not-found", applicant: null };
     const to = stageSchema.parse(args.to);
