@@ -43,3 +43,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Real-browser overflow check (APP-15): the page must not scroll sideways at 1280 and 390 px on
+  # the board, with the detail drawer open and with the reset confirm dialog open, in light and
+  # dark. jsdom has no layout, so the unit tests cannot see this. It uses the Google Chrome that
+  # GitHub's ubuntu runners already have, through playwright-core, so no browser download is needed.
+  # The deploy job depends only on the ci job, so this job never blocks a deploy.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Check that Chrome is installed
+        run: google-chrome --version
+      - run: npm run build
+      - run: npm run e2e

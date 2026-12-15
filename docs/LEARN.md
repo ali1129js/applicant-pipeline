@@ -47,3 +47,9 @@ See `src/index.css` (`.board`), `src/components/Board.tsx` and `src/test/board-c
 jsdom has no layout, so axe cannot judge colour contrast there. That one rule is switched off. Every other rule runs, and none is switched off to make the test pass. On 15.12.2026 axe found no violations in these three states. To show the check can fail, an `<img>` without `alt` was added to the page once: the test then reported `image-alt (critical)`.
 
 The failure message names the rule and the selector of each problem. Lesson: a unit test checks what the app does; axe checks how the page is described to assistive technology. Both belong in the same `npm test`.
+
+## A real browser checks for sideways scrolling in CI (APP-15)
+
+jsdom does not measure anything, so "no sideways scroll at 390 px" cannot be tested by the unit tests. `scripts/e2e-overflow.mjs` starts `vite preview`, opens the built app with `playwright-core` and the Chrome that GitHub's runners already have, and checks `documentElement.scrollWidth <= clientWidth` at 1280 and 390 px on the board, with the detail drawer open and with the reset confirm dialog open, in Khaki (light) and Graphite (dark): 12 checks. It runs as its own `e2e` job in `deploy.yml`, and the deploy job still depends only on `ci`.
+
+A check that has never failed may check nothing. With `.board { min-width: 1500px; }` added to the CSS, the script reported the overflow at both widths, and the line was removed again. Run locally with `npm run build && npm run e2e`.
