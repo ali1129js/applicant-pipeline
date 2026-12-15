@@ -39,3 +39,11 @@ Below 72rem, six equal columns would be too narrow to read, so the board goes ba
 One hidden trap: the visually hidden labels inside cards (`<span class="sr-only">`, `position: absolute`) were positioned against the page, not the board, because no ancestor was positioned. On narrow screens they sat at their place in the scrolled-away columns and made the whole page scroll sideways. `position: relative` on `.board` makes the board their containing block, so they stay inside its scroll area.
 
 See `src/index.css` (`.board`), `src/components/Board.tsx` and `src/test/board-columns.test.tsx`.
+
+## An accessibility check that runs with the tests (APP-14)
+
+`src/test/a11y.test.tsx` runs axe-core in jsdom on the board, with the detail drawer open and with the reject-reason dialog open. It uses the tags wcag2a, wcag2aa and wcag21aa.
+
+jsdom has no layout, so axe cannot judge colour contrast there. That one rule is switched off. Every other rule runs, and none is switched off to make the test pass. On 15.12.2026 axe found no violations in these three states. To show the check can fail, an `<img>` without `alt` was added to the page once: the test then reported `image-alt (critical)`.
+
+The failure message names the rule and the selector of each problem. Lesson: a unit test checks what the app does; axe checks how the page is described to assistive technology. Both belong in the same `npm test`.
