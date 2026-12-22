@@ -45,6 +45,19 @@ export interface UIStrings {
   importSuccess: (count: number) => string;
   importInvalid: (reason: string) => string;
   exportSuccess: string;
+  exportCsv: string;
+  exportCsvSuccess: (count: number) => string;
+  csvHeaders: {
+    name: string;
+    email: string;
+    role: string;
+    stage: string;
+    rating: string;
+    daysInStage: string;
+    appliedAt: string;
+    notes: string;
+    rejectionReason: string;
+  };
   search: string;
   searchPlaceholder: string;
   filterRole: string;
@@ -142,6 +155,20 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     importInvalid: (reason) =>
       `Could not import backup: ${reason}. Your current board was not changed.`,
     exportSuccess: "Board backup downloaded.",
+    exportCsv: "Export CSV",
+    exportCsvSuccess: (count) =>
+      count === 1 ? "Exported 1 applicant to CSV." : `Exported ${count} applicants to CSV.`,
+    csvHeaders: {
+      name: "Name",
+      email: "Email",
+      role: "Role",
+      stage: "Stage",
+      rating: "Rating",
+      daysInStage: "Days in stage",
+      appliedAt: "Applied",
+      notes: "Notes",
+      rejectionReason: "Rejection reason",
+    },
     search: "Search",
     searchPlaceholder: "Search by name",
     filterRole: "Role",
@@ -235,6 +262,20 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     importInvalid: (reason) =>
       `Backup konnte nicht importiert werden: ${reason}. Das aktuelle Board wurde nicht verändert.`,
     exportSuccess: "Board-Backup heruntergeladen.",
+    exportCsv: "CSV exportieren",
+    exportCsvSuccess: (count) =>
+      count === 1 ? "1 Bewerbung als CSV exportiert." : `${count} Bewerbungen als CSV exportiert.`,
+    csvHeaders: {
+      name: "Name",
+      email: "E-Mail",
+      role: "Rolle",
+      stage: "Stufe",
+      rating: "Bewertung",
+      daysInStage: "Tage in der Stufe",
+      appliedAt: "Eingegangen",
+      notes: "Notizen",
+      rejectionReason: "Ablehnungsgrund",
+    },
     search: "Suche",
     searchPlaceholder: "Nach Namen suchen",
     filterRole: "Rolle",

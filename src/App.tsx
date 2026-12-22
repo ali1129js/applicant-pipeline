@@ -11,7 +11,14 @@ import { generateApplicants } from "./domain/seed";
 import type { Applicant, Stage } from "./domain/schemas";
 import { useStoredState } from "./hooks/useStoredState";
 import { DEMO_TODAY } from "./lib/demo";
-import { parseFilters, serializeFilters, type BoardFilters } from "./lib/filters";
+import { downloadApplicantsCsv } from "./lib/csvExport";
+import {
+  matchesFilters,
+  parseFilters,
+  serializeFilters,
+  sortApplicants,
+  type BoardFilters,
+} from "./lib/filters";
 import { STRINGS } from "./lib/i18n";
 import {
   KEYS,
@@ -145,6 +152,22 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             reducedMotion={reducedMotion}
             strings={strings}
           />
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              const filtered = sortApplicants(
+                applicants.filter((applicant) => matchesFilters(applicant, filters)),
+                filters.sort,
+                now,
+              );
+              downloadApplicantsCsv(filtered, strings, now);
+              setMoveMessage(null);
+              setStatusMessage(strings.exportCsvSuccess(filtered.length));
+            }}
+          >
+            {strings.exportCsv}
+          </button>
           <button
             type="button"
             className="button"
