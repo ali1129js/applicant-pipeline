@@ -37,6 +37,14 @@ export interface UIStrings {
   resetBody: string;
   resetConfirm: string;
   resetCancel: string;
+  exportBoard: string;
+  importBoard: string;
+  importTitle: string;
+  importBody: (count: number) => string;
+  importConfirm: string;
+  importSuccess: (count: number) => string;
+  importInvalid: (reason: string) => string;
+  exportSuccess: string;
   search: string;
   searchPlaceholder: string;
   filterRole: string;
@@ -124,6 +132,16 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       "This replaces the current board with the original seeded applicants. It cannot be undone.",
     resetConfirm: "Reset",
     resetCancel: "Cancel",
+    exportBoard: "Export JSON",
+    importBoard: "Import JSON",
+    importTitle: "Replace board from backup?",
+    importBody: (count) =>
+      `This replaces the current board with ${count} applicant(s) from the backup file.`,
+    importConfirm: "Import",
+    importSuccess: (count) => `Imported ${count} applicant(s) from backup.`,
+    importInvalid: (reason) =>
+      `Could not import backup: ${reason}. Your current board was not changed.`,
+    exportSuccess: "Board backup downloaded.",
     search: "Search",
     searchPlaceholder: "Search by name",
     filterRole: "Role",
@@ -207,6 +225,16 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       "Das aktuelle Board wird durch die ursprünglichen Demodaten ersetzt. Das lässt sich nicht rückgängig machen.",
     resetConfirm: "Zurücksetzen",
     resetCancel: "Abbrechen",
+    exportBoard: "JSON exportieren",
+    importBoard: "JSON importieren",
+    importTitle: "Board aus Backup ersetzen?",
+    importBody: (count) =>
+      `Dadurch wird das aktuelle Board durch ${count} Bewerbung(en) aus der Backup-Datei ersetzt.`,
+    importConfirm: "Importieren",
+    importSuccess: (count) => `${count} Bewerbung(en) aus dem Backup importiert.`,
+    importInvalid: (reason) =>
+      `Backup konnte nicht importiert werden: ${reason}. Das aktuelle Board wurde nicht verändert.`,
+    exportSuccess: "Board-Backup heruntergeladen.",
     search: "Suche",
     searchPlaceholder: "Nach Namen suchen",
     filterRole: "Rolle",

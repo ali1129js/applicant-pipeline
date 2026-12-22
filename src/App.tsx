@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Board } from "./components/Board";
 import { StatsStrip } from "./components/StatsStrip";
 import { Toolbar } from "./components/Toolbar";
@@ -18,9 +18,12 @@ import {
   defaultLocale,
   defaultMotion,
   defaultTheme,
+  downloadBoardBackup,
   localeSchema,
   motionSchema,
+  parseBoardBackup,
   readBoard,
+  readFileText,
   themeSchema,
   writeBoard,
 } from "./lib/storage";
@@ -56,6 +59,9 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
   const [moveMessage, setMoveMessage] = useState<string | null>(null);
   const [pendingReject, setPendingReject] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
+  const [pendingImport, setPendingImport] = useState<Applicant[] | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [openId, setOpenId] = useState<string | null>(null);
   const [filters, setFilters] = useState<BoardFilters>(() => parseFilters(window.location.search));
 
@@ -139,6 +145,42 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             reducedMotion={reducedMotion}
             strings={strings}
           />
+          <button
+            type="button"
+            className="button"
+            onClick={() => {
+              downloadBoardBackup(applicants, now);
+              setMoveMessage(null);
+              setStatusMessage(strings.exportSuccess);
+            }}
+          >
+            {strings.exportBoard}
+          </button>
+          <button type="button" className="button" onClick={() => fileInputRef.current?.click()}>
+            {strings.importBoard}
+          </button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="application/json,.json"
+            aria-label={strings.importBoard}
+            style={{ display: "none" }}
+            onChange={(event: ChangeEvent<HTMLInputElement>) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (!file) return;
+              void readFileText(file).then((raw) => {
+                const parsed = parseBoardBackup(raw);
+                if (!parsed.ok) {
+                  setStatusMessage(null);
+                  setMoveMessage(strings.importInvalid(parsed.error));
+                  return;
+                }
+                setMoveMessage(null);
+                setPendingImport(parsed.applicants);
+              });
+            }}
+          />
           <button type="button" className="button" onClick={() => setConfirmReset(true)}>
             {strings.resetDemo}
           </button>
@@ -154,6 +196,11 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             {moveMessage}
           </p>
         )}
+        {statusMessage && (
+          <p role="status" className="board-note">
+            {statusMessage}
+          </p>
+        )}
         <Board
           applicants={applicants}
           now={now}
@@ -164,6 +211,23 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
         />
         <p className="graphql-note">{strings.graphqlNote}</p>
       </main>
+      {pendingImport && (
+        <ConfirmDialog
+          title={strings.importTitle}
+          body={strings.importBody(pendingImport.length)}
+          confirmLabel={strings.importConfirm}
+          cancelLabel={strings.resetCancel}
+          onCancel={() => setPendingImport(null)}
+          onConfirm={() => {
+            commit(pendingImport);
+            setStatusMessage(strings.importSuccess(pendingImport.length));
+            setMoveMessage(null);
+            setPendingImport(null);
+            setPendingReject(null);
+            setOpenId(null);
+          }}
+        />
+      )}
       {confirmReset && (
         <ConfirmDialog
           title={strings.resetTitle}
