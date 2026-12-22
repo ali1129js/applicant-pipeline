@@ -2,6 +2,7 @@ import { useId, useRef, useState } from "react";
 import type { Applicant } from "../domain/schemas";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
+import { formatApplicantPlainText } from "../lib/applicantText";
 import type { UIStrings } from "../lib/i18n";
 
 interface Props {
@@ -37,6 +38,20 @@ export function DetailDrawer({
   const noteId = useId();
   const panelRef = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState("");
+  const [copyStatus, setCopyStatus] = useState<string | null>(null);
+
+  async function handleCopy() {
+    const text = formatApplicantPlainText(applicant, locale, strings);
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(text);
+      setCopyStatus(strings.copyApplicantSuccess);
+    } catch {
+      setCopyStatus(strings.copyApplicantFailed);
+    }
+  }
   useFocusTrap(panelRef, true, onClose);
 
   return (
@@ -51,10 +66,20 @@ export function DetailDrawer({
       >
         <header className="drawer-header">
           <h2 id={titleId}>{applicant.name}</h2>
-          <button type="button" className="button" onClick={onClose}>
-            {strings.closeDrawer}
-          </button>
+          <div className="drawer-actions">
+            <button type="button" className="button" onClick={() => void handleCopy()}>
+              {strings.copyApplicant}
+            </button>
+            <button type="button" className="button" onClick={onClose}>
+              {strings.closeDrawer}
+            </button>
+          </div>
         </header>
+        {copyStatus ? (
+          <p role="status" aria-live="polite" className="drawer-status">
+            {copyStatus}
+          </p>
+        ) : null}
 
         <section aria-labelledby="profile-h">
           <h3 id="profile-h">{strings.profileHeading}</h3>
