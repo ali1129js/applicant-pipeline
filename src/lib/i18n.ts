@@ -48,6 +48,18 @@ export interface UIStrings {
   exportCsv: string;
   printBoard: string;
   exportCsvSuccess: (count: number) => string;
+  copySummary: string;
+  copySummarySuccess: string;
+  copySummaryFailed: string;
+  summaryTitle: string;
+  summaryCounts: string;
+  summaryApplicants: string;
+  summaryNone: string;
+  summaryColStage: string;
+  summaryColCount: string;
+  summaryColName: string;
+  summaryColRole: string;
+  summaryColRating: string;
   csvHeaders: {
     name: string;
     email: string;
@@ -158,6 +170,18 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     exportSuccess: "Board backup downloaded.",
     exportCsv: "Export CSV",
     printBoard: "Print board",
+    copySummary: "Copy summary",
+    copySummarySuccess: "Summary copied as Markdown.",
+    copySummaryFailed: "Could not copy the summary.",
+    summaryTitle: "Board summary",
+    summaryCounts: "Applicants per column",
+    summaryApplicants: "Filtered applicants",
+    summaryNone: "No applicants match the current filters.",
+    summaryColStage: "Column",
+    summaryColCount: "Count",
+    summaryColName: "Name",
+    summaryColRole: "Role",
+    summaryColRating: "Rating",
     exportCsvSuccess: (count) =>
       count === 1 ? "Exported 1 applicant to CSV." : `Exported ${count} applicants to CSV.`,
     csvHeaders: {
@@ -266,6 +290,18 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     exportSuccess: "Board-Backup heruntergeladen.",
     exportCsv: "CSV exportieren",
     printBoard: "Board drucken",
+    copySummary: "Zusammenfassung kopieren",
+    copySummarySuccess: "Zusammenfassung als Markdown kopiert.",
+    copySummaryFailed: "Zusammenfassung konnte nicht kopiert werden.",
+    summaryTitle: "Board-Zusammenfassung",
+    summaryCounts: "Bewerbungen pro Spalte",
+    summaryApplicants: "Gefilterte Bewerbungen",
+    summaryNone: "Keine Bewerbungen passen zu den aktuellen Filtern.",
+    summaryColStage: "Spalte",
+    summaryColCount: "Anzahl",
+    summaryColName: "Name",
+    summaryColRole: "Rolle",
+    summaryColRating: "Bewertung",
     exportCsvSuccess: (count) =>
       count === 1 ? "1 Bewerbung als CSV exportiert." : `${count} Bewerbungen als CSV exportiert.`,
     csvHeaders: {

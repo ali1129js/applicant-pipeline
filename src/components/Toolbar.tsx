@@ -6,9 +6,10 @@ interface Props {
   filters: BoardFilters;
   onChange: (filters: BoardFilters) => void;
   strings: UIStrings;
+  onCopySummary?: () => void;
 }
 
-export function Toolbar({ filters, onChange, strings }: Props) {
+export function Toolbar({ filters, onChange, strings, onCopySummary }: Props) {
   return (
     <div className="toolbar" role="search">
       <label className="toolbar-field toolbar-search">
@@ -78,6 +79,11 @@ export function Toolbar({ filters, onChange, strings }: Props) {
       <button type="button" className="btn toolbar-print-btn" onClick={() => window.print()}>
         {strings.printBoard}
       </button>
+      {onCopySummary && (
+        <button type="button" className="btn toolbar-copy-btn" onClick={onCopySummary}>
+          {strings.copySummary}
+        </button>
+      )}
     </div>
   );
 }

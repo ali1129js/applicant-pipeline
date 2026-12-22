@@ -11,6 +11,7 @@ import { generateApplicants } from "./domain/seed";
 import type { Applicant, Stage } from "./domain/schemas";
 import { useStoredState } from "./hooks/useStoredState";
 import { DEMO_TODAY } from "./lib/demo";
+import { boardSummaryMarkdown } from "./lib/boardMarkdown";
 import { downloadApplicantsCsv } from "./lib/csvExport";
 import {
   matchesFilters,
@@ -128,6 +129,22 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     setPendingReject(null);
   }
 
+  function copySummary() {
+    const markdown = boardSummaryMarkdown(applicants, filters, strings, now);
+    const clipboard = typeof navigator !== "undefined" ? navigator.clipboard : undefined;
+    if (!clipboard?.writeText) {
+      setStatusMessage(strings.copySummaryFailed);
+      return;
+    }
+    void clipboard.writeText(markdown).then(
+      () => {
+        setMoveMessage(null);
+        setStatusMessage(strings.copySummarySuccess);
+      },
+      () => setStatusMessage(strings.copySummaryFailed),
+    );
+  }
+
   const pending = applicants.find((row) => row.id === pendingReject);
   const openApplicant = applicants.find((row) => row.id === openId);
 
@@ -213,7 +230,12 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
         <p className="board-note">{strings.fictionalNote}</p>
         <StatsStrip applicants={applicants} now={now} strings={strings} />
         <h2 className="board-heading">{strings.boardHeading}</h2>
-        <Toolbar filters={filters} onChange={updateFilters} strings={strings} />
+        <Toolbar
+          filters={filters}
+          onChange={updateFilters}
+          strings={strings}
+          onCopySummary={copySummary}
+        />
         {moveMessage && (
           <p role="alert" className="move-alert">
             {moveMessage}
