@@ -1,3 +1,4 @@
+import type { RefObject } from "react";
 import { ROLE_IDS } from "../domain/schemas";
 import type { BoardFilters, SortKey } from "../lib/filters";
 import type { UIStrings } from "../lib/i18n";
@@ -7,14 +8,24 @@ interface Props {
   onChange: (filters: BoardFilters) => void;
   strings: UIStrings;
   onCopySummary?: () => void;
+  onOpenShortcuts?: () => void;
+  searchRef?: RefObject<HTMLInputElement | null>;
 }
 
-export function Toolbar({ filters, onChange, strings, onCopySummary }: Props) {
+export function Toolbar({
+  filters,
+  onChange,
+  strings,
+  onCopySummary,
+  onOpenShortcuts,
+  searchRef,
+}: Props) {
   return (
     <div className="toolbar" role="search">
       <label className="toolbar-field toolbar-search">
         <span>{strings.search}</span>
         <input
+          ref={searchRef}
           type="search"
           value={filters.query}
           onChange={(event) => onChange({ ...filters, query: event.target.value })}
@@ -82,6 +93,11 @@ export function Toolbar({ filters, onChange, strings, onCopySummary }: Props) {
       {onCopySummary && (
         <button type="button" className="btn toolbar-copy-btn" onClick={onCopySummary}>
           {strings.copySummary}
+        </button>
+      )}
+      {onOpenShortcuts && (
+        <button type="button" className="btn toolbar-shortcuts-btn" onClick={onOpenShortcuts}>
+          {strings.shortcutsButton}
         </button>
       )}
     </div>

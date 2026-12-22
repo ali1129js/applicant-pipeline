@@ -47,6 +47,10 @@ export interface UIStrings {
   exportSuccess: string;
   exportCsv: string;
   printBoard: string;
+  shortcutsButton: string;
+  shortcutsTitle: string;
+  shortcutsClose: string;
+  shortcutDesc: Record<"search" | "help" | "close", string>;
   exportCsvSuccess: (count: number) => string;
   copySummary: string;
   copySummarySuccess: string;
@@ -173,6 +177,14 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     exportSuccess: "Board backup downloaded.",
     exportCsv: "Export CSV",
     printBoard: "Print board",
+    shortcutsButton: "Shortcuts (?)",
+    shortcutsTitle: "Keyboard shortcuts",
+    shortcutsClose: "Close",
+    shortcutDesc: {
+      search: "Focus search",
+      help: "Open keyboard shortcuts",
+      close: "Close open dialog or drawer",
+    },
     copySummary: "Copy summary",
     copySummarySuccess: "Summary copied as Markdown.",
     copySummaryFailed: "Could not copy the summary.",
@@ -296,6 +308,14 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     exportSuccess: "Board-Backup heruntergeladen.",
     exportCsv: "CSV exportieren",
     printBoard: "Board drucken",
+    shortcutsButton: "Tastenkürzel (?)",
+    shortcutsTitle: "Tastenkürzel",
+    shortcutsClose: "Schließen",
+    shortcutDesc: {
+      search: "Suche fokussieren",
+      help: "Tastenkürzel öffnen",
+      close: "Offenen Dialog oder Bereich schließen",
+    },
     copySummary: "Zusammenfassung kopieren",
     copySummarySuccess: "Zusammenfassung als Markdown kopiert.",
     copySummaryFailed: "Zusammenfassung konnte nicht kopiert werden.",

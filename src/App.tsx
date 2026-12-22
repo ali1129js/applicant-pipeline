@@ -5,12 +5,14 @@ import { Toolbar } from "./components/Toolbar";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DetailDrawer } from "./components/DetailDrawer";
 import { ReasonDialog } from "./components/ReasonDialog";
+import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { type MoveError } from "./domain/moves";
 import { runGraphql } from "./graphql/execute";
 import { generateApplicants } from "./domain/seed";
 import type { Applicant, Stage } from "./domain/schemas";
 import { useStoredState } from "./hooks/useStoredState";
 import { DEMO_TODAY } from "./lib/demo";
+import { resolveShortcut } from "./lib/shortcuts";
 import { boardSummaryMarkdown } from "./lib/boardMarkdown";
 import { downloadApplicantsCsv } from "./lib/csvExport";
 import {
@@ -70,6 +72,8 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
   const [pendingImport, setPendingImport] = useState<Applicant[] | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+  const [shortcutsOpen, setShortcutsOpen] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [filters, setFilters] = useState<BoardFilters>(() => parseFilters(window.location.search));
 
@@ -93,6 +97,21 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     document.documentElement.lang = locale;
     document.title = strings.documentTitle;
   }, [locale, strings.documentTitle]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const action = resolveShortcut(event);
+      if (action === "focus-search") {
+        event.preventDefault();
+        searchInputRef.current?.focus();
+      } else if (action === "open-help") {
+        event.preventDefault();
+        setShortcutsOpen(true);
+      }
+    }
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, []);
 
   function operate<T>(source: string, variableValues?: Record<string, unknown>) {
     return runGraphql<T>(source, { applicants, now }, variableValues);
@@ -235,6 +254,8 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
           onChange={updateFilters}
           strings={strings}
           onCopySummary={copySummary}
+          onOpenShortcuts={() => setShortcutsOpen(true)}
+          searchRef={searchInputRef}
         />
         {moveMessage && (
           <p role="alert" className="move-alert">
@@ -320,6 +341,9 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             if (!result.errors) commit(result.applicants);
           }}
         />
+      )}
+      {shortcutsOpen && (
+        <ShortcutsDialog strings={strings} onClose={() => setShortcutsOpen(false)} />
       )}
       {pending && (
         <ReasonDialog
