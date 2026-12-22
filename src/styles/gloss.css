@@ -277,3 +277,13 @@ html[data-motion="animated"] body {
     background-color: var(--bg);
   }
 }
+
+@media print {
+  .gloss-card,
+  .column,
+  .applicant-card {
+    background: #fff !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+}

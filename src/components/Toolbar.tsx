@@ -75,6 +75,9 @@ export function Toolbar({ filters, onChange, strings }: Props) {
           <option value="days">{strings.sortDays}</option>
         </select>
       </label>
+      <button type="button" className="btn toolbar-print-btn" onClick={() => window.print()}>
+        {strings.printBoard}
+      </button>
     </div>
   );
 }

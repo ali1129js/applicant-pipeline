@@ -46,6 +46,7 @@ export interface UIStrings {
   importInvalid: (reason: string) => string;
   exportSuccess: string;
   exportCsv: string;
+  printBoard: string;
   exportCsvSuccess: (count: number) => string;
   csvHeaders: {
     name: string;
@@ -156,6 +157,7 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       `Could not import backup: ${reason}. Your current board was not changed.`,
     exportSuccess: "Board backup downloaded.",
     exportCsv: "Export CSV",
+    printBoard: "Print board",
     exportCsvSuccess: (count) =>
       count === 1 ? "Exported 1 applicant to CSV." : `Exported ${count} applicants to CSV.`,
     csvHeaders: {
@@ -263,6 +265,7 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       `Backup konnte nicht importiert werden: ${reason}. Das aktuelle Board wurde nicht verändert.`,
     exportSuccess: "Board-Backup heruntergeladen.",
     exportCsv: "CSV exportieren",
+    printBoard: "Board drucken",
     exportCsvSuccess: (count) =>
       count === 1 ? "1 Bewerbung als CSV exportiert." : `${count} Bewerbungen als CSV exportiert.`,
     csvHeaders: {

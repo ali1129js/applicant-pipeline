@@ -512,3 +512,30 @@ textarea {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .toolbar,
+  .drawer,
+  .drawer-backdrop,
+  .topbar-actions,
+  .toolbar-print-btn {
+    display: none !important;
+  }
+  .board {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    overflow: visible !important;
+  }
+  .column,
+  .applicant-card {
+    break-inside: avoid;
+    box-shadow: none !important;
+    background: #fff !important;
+    border: 1px solid #ccc !important;
+  }
+}
