@@ -3,7 +3,7 @@ import type { Applicant } from "../domain/schemas";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
 import { formatApplicantPlainText } from "../lib/applicantText";
-import { downloadApplicantMarkdown } from "../lib/applicantMarkdown";
+import { applicantMarkdown, downloadApplicantMarkdown } from "../lib/applicantMarkdown";
 import type { UIStrings } from "../lib/i18n";
 
 interface Props {
@@ -47,6 +47,9 @@ export function DetailDrawer({
   const [emailCopyStatus, setEmailCopyStatus] = useState("");
   // APP-30: confirmation of the "Download .md" button in the drawer header.
   const [downloadStatus, setDownloadStatus] = useState("");
+  // APP-31: state of the "Copy as Markdown" button next to "Download .md".
+  const [mdCopyState, setMdCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const mdCopyTimerRef = useRef<number | null>(null);
   // APP-28: the note being edited, and its draft text.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -55,6 +58,37 @@ export function DetailDrawer({
   useEffect(() => {
     if (editingId !== null) editAreaRef.current?.focus();
   }, [editingId]);
+
+  useEffect(() => {
+    return () => {
+      if (mdCopyTimerRef.current !== null) window.clearTimeout(mdCopyTimerRef.current);
+    };
+  }, []);
+
+  /** APP-31: copies exactly the Markdown that "Download .md" saves for this applicant. */
+  async function handleCopyMarkdown() {
+    const markdown = applicantMarkdown(applicant, locale, strings);
+    let ok = true;
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(markdown);
+    } catch {
+      ok = false;
+    }
+    if (mdCopyTimerRef.current !== null) {
+      window.clearTimeout(mdCopyTimerRef.current);
+      mdCopyTimerRef.current = null;
+    }
+    setMdCopyState(ok ? "copied" : "failed");
+    if (ok) {
+      mdCopyTimerRef.current = window.setTimeout(() => {
+        mdCopyTimerRef.current = null;
+        setMdCopyState("idle");
+      }, 2000);
+    }
+  }
 
   function startEdit(noteId: string, body: string) {
     setDraft(body);
@@ -121,6 +155,9 @@ export function DetailDrawer({
             <button type="button" className="button" onClick={handleDownloadMarkdown}>
               {strings.downloadApplicantMd}
             </button>
+            <button type="button" className="button" onClick={() => void handleCopyMarkdown()}>
+              {mdCopyState === "copied" ? strings.copiedShort : strings.copyApplicantMd}
+            </button>
             <button type="button" className="button" onClick={onClose}>
               {strings.closeDrawer}
             </button>
@@ -139,6 +176,18 @@ export function DetailDrawer({
             data-testid="applicant-download-status"
           >
             {downloadStatus}
+          </p>
+        ) : null}
+        {mdCopyState !== "idle" ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="drawer-status"
+            data-testid="applicant-md-copy-status"
+          >
+            {mdCopyState === "copied"
+              ? strings.copyApplicantMdSuccess
+              : strings.copyApplicantMdFailed}
           </p>
         ) : null}
 

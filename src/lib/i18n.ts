@@ -63,6 +63,10 @@ export interface UIStrings {
   /** APP-30: download one applicant from the drawer as a Markdown file. */
   downloadApplicantMd: string;
   downloadApplicantMdSuccess: string;
+  copyApplicantMd: string;
+  copiedShort: string;
+  copyApplicantMdSuccess: string;
+  copyApplicantMdFailed: string;
   copyEmail: string;
   copyEmailOf: string;
   copyEmailSuccess: string;
@@ -211,6 +215,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copyApplicantFailed: "Could not copy applicant.",
     downloadApplicantMd: "Download .md",
     downloadApplicantMdSuccess: "Applicant downloaded as Markdown.",
+    copyApplicantMd: "Copy as Markdown",
+    copiedShort: "Copied",
+    copyApplicantMdSuccess: "Applicant Markdown copied to clipboard.",
+    copyApplicantMdFailed: "Could not copy the applicant Markdown.",
     copyEmail: "Copy",
     copyEmailOf: "Copy email of {name}",
     copyEmailSuccess: "Copied",
@@ -357,6 +365,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copyApplicantFailed: "Bewerbung konnte nicht kopiert werden.",
     downloadApplicantMd: "Als .md herunterladen",
     downloadApplicantMdSuccess: "Bewerbung als Markdown heruntergeladen.",
+    copyApplicantMd: "Als Markdown kopieren",
+    copiedShort: "Kopiert",
+    copyApplicantMdSuccess: "Bewerbung als Markdown in die Zwischenablage kopiert.",
+    copyApplicantMdFailed: "Bewerbung konnte nicht als Markdown kopiert werden.",
     copyEmail: "Kopieren",
     copyEmailOf: "E-Mail von {name} kopieren",
     copyEmailSuccess: "Kopiert",
