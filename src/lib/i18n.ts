@@ -60,6 +60,10 @@ export interface UIStrings {
   copyApplicant: string;
   copyApplicantSuccess: string;
   copyApplicantFailed: string;
+  copyEmail: string;
+  copyEmailOf: string;
+  copyEmailSuccess: string;
+  copyEmailFailed: string;
   summaryTitle: string;
   summaryCounts: string;
   summaryApplicants: string;
@@ -202,6 +206,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copyApplicant: "Copy",
     copyApplicantSuccess: "Applicant copied to clipboard.",
     copyApplicantFailed: "Could not copy applicant.",
+    copyEmail: "Copy",
+    copyEmailOf: "Copy email of {name}",
+    copyEmailSuccess: "Copied",
+    copyEmailFailed: "Could not copy the email.",
     summaryTitle: "Board summary",
     summaryCounts: "Applicants per column",
     summaryApplicants: "Filtered applicants",
@@ -342,6 +350,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copyApplicant: "Kopieren",
     copyApplicantSuccess: "Bewerbung in die Zwischenablage kopiert.",
     copyApplicantFailed: "Bewerbung konnte nicht kopiert werden.",
+    copyEmail: "Kopieren",
+    copyEmailOf: "E-Mail von {name} kopieren",
+    copyEmailSuccess: "Kopiert",
+    copyEmailFailed: "E-Mail konnte nicht kopiert werden.",
     summaryTitle: "Board-Zusammenfassung",
     summaryCounts: "Bewerbungen pro Spalte",
     summaryApplicants: "Gefilterte Bewerbungen",

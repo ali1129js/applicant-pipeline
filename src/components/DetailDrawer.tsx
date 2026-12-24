@@ -42,6 +42,8 @@ export function DetailDrawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState("");
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  // APP-29: status of the "copy email" button next to the mailto link.
+  const [emailCopyStatus, setEmailCopyStatus] = useState("");
   // APP-28: the note being edited, and its draft text.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -80,6 +82,17 @@ export function DetailDrawer({
       setCopyStatus(strings.copyApplicantFailed);
     }
   }
+  async function handleCopyEmail() {
+    try {
+      if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+        throw new Error("Clipboard API unavailable");
+      }
+      await navigator.clipboard.writeText(applicant.email);
+      setEmailCopyStatus(strings.copyEmailSuccess);
+    } catch {
+      setEmailCopyStatus(strings.copyEmailFailed);
+    }
+  }
   useFocusTrap(panelRef, true, onClose);
 
   return (
@@ -112,8 +125,27 @@ export function DetailDrawer({
         <section aria-labelledby="profile-h">
           <h3 id="profile-h">{strings.profileHeading}</h3>
           <p>
-            <strong>{strings.emailLabel}:</strong> {applicant.email}
+            <strong>{strings.emailLabel}:</strong>{" "}
+            <a href={`mailto:${applicant.email}`}>{applicant.email}</a>{" "}
+            <button
+              type="button"
+              className="button"
+              aria-label={strings.copyEmailOf.replace("{name}", applicant.name)}
+              onClick={() => void handleCopyEmail()}
+            >
+              {strings.copyEmail}
+            </button>
           </p>
+          {emailCopyStatus ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className="drawer-status"
+              data-testid="email-copy-status"
+            >
+              {emailCopyStatus}
+            </p>
+          ) : null}
           <p>
             <strong>{strings.roleLabel[applicant.roleId]}</strong>
           </p>
