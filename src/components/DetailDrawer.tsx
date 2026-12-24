@@ -3,6 +3,7 @@ import type { Applicant } from "../domain/schemas";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
 import { formatApplicantPlainText } from "../lib/applicantText";
+import { downloadApplicantMarkdown } from "../lib/applicantMarkdown";
 import type { UIStrings } from "../lib/i18n";
 
 interface Props {
@@ -44,6 +45,8 @@ export function DetailDrawer({
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
   // APP-29: status of the "copy email" button next to the mailto link.
   const [emailCopyStatus, setEmailCopyStatus] = useState("");
+  // APP-30: confirmation of the "Download .md" button in the drawer header.
+  const [downloadStatus, setDownloadStatus] = useState("");
   // APP-28: the note being edited, and its draft text.
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
@@ -93,6 +96,10 @@ export function DetailDrawer({
       setEmailCopyStatus(strings.copyEmailFailed);
     }
   }
+  function handleDownloadMarkdown() {
+    downloadApplicantMarkdown(applicant, locale, strings);
+    setDownloadStatus(strings.downloadApplicantMdSuccess);
+  }
   useFocusTrap(panelRef, true, onClose);
 
   return (
@@ -111,6 +118,9 @@ export function DetailDrawer({
             <button type="button" className="button" onClick={() => void handleCopy()}>
               {strings.copyApplicant}
             </button>
+            <button type="button" className="button" onClick={handleDownloadMarkdown}>
+              {strings.downloadApplicantMd}
+            </button>
             <button type="button" className="button" onClick={onClose}>
               {strings.closeDrawer}
             </button>
@@ -119,6 +129,16 @@ export function DetailDrawer({
         {copyStatus ? (
           <p role="status" aria-live="polite" className="drawer-status">
             {copyStatus}
+          </p>
+        ) : null}
+        {downloadStatus ? (
+          <p
+            role="status"
+            aria-live="polite"
+            className="drawer-status"
+            data-testid="applicant-download-status"
+          >
+            {downloadStatus}
           </p>
         ) : null}
 
