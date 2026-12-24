@@ -79,6 +79,21 @@ export function addNote(applicant: Applicant, body: string, at: Date): Applicant
   return { ...applicant, notes: [...applicant.notes, note] };
 }
 
+/**
+ * APP-28: replaces the body of one note. The note id and createdAt stay the same.
+ * Returns null when the new body is empty (after trimming) or the note does not exist,
+ * so an empty body cannot be saved.
+ */
+export function editNote(applicant: Applicant, noteId: string, body: string): Applicant | null {
+  const trimmed = body.trim();
+  if (trimmed.length === 0) return null;
+  if (!applicant.notes.some((note) => note.id === noteId)) return null;
+  return {
+    ...applicant,
+    notes: applicant.notes.map((note) => (note.id === noteId ? { ...note, body: trimmed } : note)),
+  };
+}
+
 export function removeNote(applicant: Applicant, noteId: string): Applicant {
   return { ...applicant, notes: applicant.notes.filter((note) => note.id !== noteId) };
 }

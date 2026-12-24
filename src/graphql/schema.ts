@@ -75,6 +75,7 @@ export const typeDefs = /* GraphQL */ `
     moveApplicant(id: ID!, to: Stage!, reason: String): MovePayload!
     addNote(id: ID!, body: String!): Applicant
     removeNote(id: ID!, noteId: ID!): Applicant
+    editNote(id: ID!, noteId: ID!, body: String!): Applicant
     setRating(id: ID!, rating: Int!): Applicant
     resetBoard: [Applicant!]!
   }

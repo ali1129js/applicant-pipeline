@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import type { Applicant } from "../domain/schemas";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
@@ -12,6 +12,8 @@ interface Props {
   onClose: () => void;
   onAddNote: (body: string) => void;
   onDeleteNote: (noteId: string) => void;
+  /** APP-28: replaces the body of one note; the note id and createdAt stay the same. */
+  onEditNote?: (noteId: string, body: string) => void;
   onSetRating: (rating: 1 | 2 | 3 | 4 | 5) => void;
 }
 
@@ -32,6 +34,7 @@ export function DetailDrawer({
   onClose,
   onAddNote,
   onDeleteNote,
+  onEditNote,
   onSetRating,
 }: Props) {
   const titleId = useId();
@@ -39,6 +42,31 @@ export function DetailDrawer({
   const panelRef = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState("");
   const [copyStatus, setCopyStatus] = useState<string | null>(null);
+  // APP-28: the note being edited, and its draft text.
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [draft, setDraft] = useState("");
+  const editAreaRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    if (editingId !== null) editAreaRef.current?.focus();
+  }, [editingId]);
+
+  function startEdit(noteId: string, body: string) {
+    setDraft(body);
+    setEditingId(noteId);
+  }
+
+  function stopEdit() {
+    setEditingId(null);
+    setDraft("");
+  }
+
+  function saveEdit(noteId: string) {
+    const body = draft.trim();
+    if (!body || !onEditNote) return;
+    onEditNote(noteId, body);
+    stopEdit();
+  }
 
   async function handleCopy() {
     const text = formatApplicantPlainText(applicant, locale, strings);
@@ -138,11 +166,66 @@ export function DetailDrawer({
             <ul className="note-list">
               {applicant.notes.map((item) => (
                 <li key={item.id}>
-                  <p>{item.body}</p>
-                  <p className="note-date">{formatDate(item.createdAt, locale)}</p>
-                  <button type="button" className="button" onClick={() => onDeleteNote(item.id)}>
-                    {strings.deleteNote}
-                  </button>
+                  {editingId === item.id ? (
+                    <form
+                      className="note-form note-edit"
+                      onSubmit={(event) => {
+                        event.preventDefault();
+                        saveEdit(item.id);
+                      }}
+                    >
+                      <label htmlFor={noteId + "-edit-" + item.id}>{strings.editNoteLabel}</label>
+                      <textarea
+                        id={noteId + "-edit-" + item.id}
+                        ref={editAreaRef}
+                        value={draft}
+                        onChange={(event) => setDraft(event.target.value)}
+                        onKeyDown={(event) => {
+                          if (event.key === "Escape") {
+                            // Cancel the edit without closing the drawer.
+                            event.preventDefault();
+                            event.stopPropagation();
+                            stopEdit();
+                          }
+                        }}
+                      />
+                      <div className="note-edit-actions">
+                        <button
+                          type="submit"
+                          className="button"
+                          disabled={draft.trim().length === 0}
+                        >
+                          {strings.saveNote}
+                        </button>
+                        <button type="button" className="button" onClick={() => stopEdit()}>
+                          {strings.cancelNoteEdit}
+                        </button>
+                      </div>
+                    </form>
+                  ) : (
+                    <>
+                      <p>{item.body}</p>
+                      <p className="note-date">{formatDate(item.createdAt, locale)}</p>
+                      <div className="note-actions">
+                        {onEditNote ? (
+                          <button
+                            type="button"
+                            className="button"
+                            onClick={() => startEdit(item.id, item.body)}
+                          >
+                            {strings.editNote}
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          className="button"
+                          onClick={() => onDeleteNote(item.id)}
+                        >
+                          {strings.deleteNote}
+                        </button>
+                      </div>
+                    </>
+                  )}
                 </li>
               ))}
             </ul>

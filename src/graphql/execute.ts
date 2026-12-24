@@ -1,5 +1,5 @@
 import { buildSchema, graphqlSync, type GraphQLError } from "graphql";
-import { addNote, moveApplicant, removeNote, setRating } from "../domain/moves";
+import { addNote, editNote, moveApplicant, removeNote, setRating } from "../domain/moves";
 import { generateApplicants } from "../domain/seed";
 import { pipelineStats } from "../domain/stats";
 import { stageSchema, type Applicant, type Stage } from "../domain/schemas";
@@ -57,6 +57,17 @@ const rootValue = {
     const current = ctx.applicants.find((row) => row.id === args.id);
     if (!current) return null;
     const next = removeNote(current, args.noteId);
+    ctx.applicants = replace(ctx.applicants, next);
+    return next;
+  },
+  editNote(
+    args: { id: string; noteId: string; body: string },
+    ctx: GraphqlContext,
+  ): Applicant | null {
+    const current = ctx.applicants.find((row) => row.id === args.id);
+    if (!current) return null;
+    const next = editNote(current, args.noteId, args.body);
+    if (!next) return current;
     ctx.applicants = replace(ctx.applicants, next);
     return next;
   },

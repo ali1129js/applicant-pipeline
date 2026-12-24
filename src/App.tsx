@@ -340,6 +340,13 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             );
             if (!result.errors) commit(result.applicants);
           }}
+          onEditNote={(noteId, body) => {
+            const result = operate(
+              "mutation ($id: ID!, $noteId: ID!, $body: String!) { editNote(id: $id, noteId: $noteId, body: $body) { id } }",
+              { id: openApplicant.id, noteId, body },
+            );
+            if (!result.errors) commit(result.applicants);
+          }}
           onDeleteNote={(noteId) => {
             const result = operate(
               `mutation ($id: ID!, $noteId: ID!) { removeNote(id: $id, noteId: $noteId) { id } }`,

@@ -105,6 +105,10 @@ export interface UIStrings {
   addNote: string;
   notePlaceholder: string;
   deleteNote: string;
+  editNote: string;
+  editNoteLabel: string;
+  saveNote: string;
+  cancelNoteEdit: string;
   ratingLabel: string;
   statsHeading: string;
   statsConversion: string;
@@ -245,6 +249,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     addNote: "Add note",
     notePlaceholder: "Write a note",
     deleteNote: "Delete note",
+    editNote: "Edit",
+    editNoteLabel: "Edit note",
+    saveNote: "Save",
+    cancelNoteEdit: "Cancel",
     ratingLabel: "Rating",
     statsHeading: "Pipeline stats",
     statsConversion: "Conversion",
@@ -381,6 +389,10 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     addNote: "Notiz hinzufügen",
     notePlaceholder: "Notiz schreiben",
     deleteNote: "Notiz löschen",
+    editNote: "Bearbeiten",
+    editNoteLabel: "Notiz bearbeiten",
+    saveNote: "Speichern",
+    cancelNoteEdit: "Abbrechen",
     ratingLabel: "Bewertung",
     statsHeading: "Pipeline-Kennzahlen",
     statsConversion: "Conversion",

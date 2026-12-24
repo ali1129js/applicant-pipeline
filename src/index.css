@@ -558,3 +558,14 @@ textarea {
     border: 1px solid #ccc !important;
   }
 }
+
+/* APP-28: Edit button and inline note editor in the drawer */
+.note-actions,
+.note-edit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.note-form.note-edit {
+  margin-top: 0;
+}
