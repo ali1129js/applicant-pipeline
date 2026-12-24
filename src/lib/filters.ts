@@ -48,6 +48,21 @@ export function serializeFilters(filters: BoardFilters): string {
   return text ? `?${text}` : "";
 }
 
+/** Number of toolbar controls that differ from the defaults (search, role, rating, sort). */
+export function activeFilterCount(filters: BoardFilters): number {
+  let count = 0;
+  if (filters.query.trim()) count += 1;
+  if (filters.roleId !== DEFAULT_FILTERS.roleId) count += 1;
+  if (filters.rating !== DEFAULT_FILTERS.rating) count += 1;
+  if (filters.sort !== DEFAULT_FILTERS.sort) count += 1;
+  return count;
+}
+
+/** Fresh copy of the default filters, so callers cannot mutate the shared constant. */
+export function clearFilters(): BoardFilters {
+  return { ...DEFAULT_FILTERS };
+}
+
 export function matchesFilters(applicant: Applicant, filters: BoardFilters): boolean {
   const query = filters.query.trim().toLowerCase();
   if (query && !applicant.name.toLowerCase().includes(query)) return false;

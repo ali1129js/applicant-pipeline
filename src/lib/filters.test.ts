@@ -3,6 +3,8 @@ import { generateApplicants } from "../domain/seed";
 import { DEMO_TODAY } from "./demo";
 import {
   DEFAULT_FILTERS,
+  activeFilterCount,
+  clearFilters,
   matchesFilters,
   parseFilters,
   serializeFilters,
@@ -68,5 +70,26 @@ describe("filter and sort", () => {
     );
     const names = applied.map((row) => row.name);
     expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b)));
+  });
+});
+
+describe("activeFilterCount and clearFilters (APP-25)", () => {
+  it("counts zero for the defaults and ignores whitespace-only search", () => {
+    expect(activeFilterCount(DEFAULT_FILTERS)).toBe(0);
+    expect(activeFilterCount({ ...DEFAULT_FILTERS, query: "   " })).toBe(0);
+  });
+
+  it("counts each changed control once", () => {
+    expect(activeFilterCount({ ...DEFAULT_FILTERS, sort: "rating" })).toBe(1);
+    expect(
+      activeFilterCount({ query: "mira", roleId: "frontend-engineer", rating: 5, sort: "days" }),
+    ).toBe(4);
+  });
+
+  it("returns a fresh copy of the defaults", () => {
+    const cleared = clearFilters();
+    expect(cleared).toEqual(DEFAULT_FILTERS);
+    expect(cleared).not.toBe(DEFAULT_FILTERS);
+    expect(serializeFilters(cleared)).toBe("");
   });
 });

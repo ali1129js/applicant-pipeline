@@ -371,6 +371,25 @@ textarea {
   flex: 1 1 14rem;
   min-width: 0;
 }
+.toolbar-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.filter-count-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.5rem;
+  height: 1.5rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  background-color: var(--cobalt);
+  background-image: linear-gradient(to bottom, var(--cobalt-from), var(--cobalt-to));
+  color: var(--on-cobalt);
+}
 
 .button-small {
   margin-top: 0.55rem;

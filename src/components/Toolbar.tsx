@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
 import { ROLE_IDS } from "../domain/schemas";
+import { activeFilterCount } from "../lib/filters";
 import type { BoardFilters, SortKey } from "../lib/filters";
 import type { UIStrings } from "../lib/i18n";
 
@@ -10,6 +11,7 @@ interface Props {
   onCopySummary?: () => void;
   onOpenShortcuts?: () => void;
   searchRef?: RefObject<HTMLInputElement | null>;
+  onClearFilters?: () => void;
 }
 
 export function Toolbar({
@@ -19,7 +21,9 @@ export function Toolbar({
   onCopySummary,
   onOpenShortcuts,
   searchRef,
+  onClearFilters,
 }: Props) {
+  const activeCount = activeFilterCount(filters);
   return (
     <div className="toolbar" role="search">
       <label className="toolbar-field toolbar-search">
@@ -87,6 +91,14 @@ export function Toolbar({
           <option value="days">{strings.sortDays}</option>
         </select>
       </label>
+      {onClearFilters && activeCount > 0 && (
+        <button type="button" className="button toolbar-clear-btn" onClick={onClearFilters}>
+          {strings.clearFilters}{" "}
+          <span className="filter-count-badge" aria-label={strings.activeFilters(activeCount)}>
+            {activeCount}
+          </span>
+        </button>
+      )}
       <button type="button" className="btn toolbar-print-btn" onClick={() => window.print()}>
         {strings.printBoard}
       </button>

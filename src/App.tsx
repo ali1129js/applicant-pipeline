@@ -17,6 +17,7 @@ import { boardSummaryMarkdown } from "./lib/boardMarkdown";
 import { downloadApplicantsCsv } from "./lib/csvExport";
 import {
   matchesFilters,
+  clearFilters,
   parseFilters,
   serializeFilters,
   sortApplicants,
@@ -81,6 +82,11 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     setFilters(next);
     const path = `${window.location.pathname}${serializeFilters(next)}${window.location.hash}`;
     window.history.replaceState(null, "", path);
+  }
+
+  function resetFilters() {
+    updateFilters(clearFilters());
+    searchInputRef.current?.focus();
   }
 
   function commit(next: Applicant[]) {
@@ -256,6 +262,7 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
           onCopySummary={copySummary}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           searchRef={searchInputRef}
+          onClearFilters={resetFilters}
         />
         {moveMessage && (
           <p role="alert" className="move-alert">

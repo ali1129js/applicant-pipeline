@@ -87,6 +87,8 @@ export interface UIStrings {
   sortName: string;
   sortRating: string;
   sortDays: string;
+  clearFilters: string;
+  activeFilters: (count: number) => string;
   viewProfile: (name: string) => string;
   closeDrawer: string;
   profileHeading: string;
@@ -222,6 +224,8 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     sortName: "Name",
     sortRating: "Rating",
     sortDays: "Days in stage",
+    clearFilters: "Clear filters",
+    activeFilters: (count) => (count === 1 ? "1 active filter" : `${count} active filters`),
     viewProfile: (name) => `View ${name}`,
     closeDrawer: "Close details",
     profileHeading: "Profile",
@@ -353,6 +357,8 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     sortName: "Name",
     sortRating: "Bewertung",
     sortDays: "Tage in der Stufe",
+    clearFilters: "Filter zurücksetzen",
+    activeFilters: (count) => (count === 1 ? "1 aktiver Filter" : `${count} aktive Filter`),
     viewProfile: (name) => `${name} ansehen`,
     closeDrawer: "Details schliessen",
     profileHeading: "Profil",
