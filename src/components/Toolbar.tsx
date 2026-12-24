@@ -9,6 +9,7 @@ interface Props {
   onChange: (filters: BoardFilters) => void;
   strings: UIStrings;
   onCopySummary?: () => void;
+  onDownloadSummary?: () => void;
   onOpenShortcuts?: () => void;
   searchRef?: RefObject<HTMLInputElement | null>;
   onClearFilters?: () => void;
@@ -19,6 +20,7 @@ export function Toolbar({
   onChange,
   strings,
   onCopySummary,
+  onDownloadSummary,
   onOpenShortcuts,
   searchRef,
   onClearFilters,
@@ -105,6 +107,11 @@ export function Toolbar({
       {onCopySummary && (
         <button type="button" className="btn toolbar-copy-btn" onClick={onCopySummary}>
           {strings.copySummary}
+        </button>
+      )}
+      {onDownloadSummary && (
+        <button type="button" className="btn toolbar-download-md-btn" onClick={onDownloadSummary}>
+          {strings.downloadSummary}
         </button>
       )}
       {onOpenShortcuts && (

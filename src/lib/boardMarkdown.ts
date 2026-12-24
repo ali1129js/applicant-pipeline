@@ -41,3 +41,30 @@ export function boardSummaryMarkdown(
   }
   return `${lines.join("\n")}\n`;
 }
+
+/** File name for the downloaded board summary, e.g. applicant-pipeline-summary-2026-12-24.md. */
+export function boardMarkdownFileName(now: Date): string {
+  return `applicant-pipeline-summary-${now.toISOString().slice(0, 10)}.md`;
+}
+
+/**
+ * APP-26: downloads the board summary (same Markdown as the APP-22 copy action)
+ * as a .md file, following the download pattern in csvExport.ts.
+ */
+export function downloadBoardMarkdown(
+  applicants: readonly Applicant[],
+  filters: BoardFilters,
+  strings: UIStrings,
+  now: Date = new Date(),
+): void {
+  const markdown = boardSummaryMarkdown(applicants, filters, strings, now);
+  const blob = new Blob([markdown], { type: "text/markdown;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const anchor = document.createElement("a");
+  anchor.href = url;
+  anchor.download = boardMarkdownFileName(now);
+  document.body.appendChild(anchor);
+  anchor.click();
+  anchor.remove();
+  URL.revokeObjectURL(url);
+}

@@ -55,6 +55,8 @@ export interface UIStrings {
   copySummary: string;
   copySummarySuccess: string;
   copySummaryFailed: string;
+  downloadSummary: string;
+  downloadSummarySuccess: string;
   copyApplicant: string;
   copyApplicantSuccess: string;
   copyApplicantFailed: string;
@@ -190,6 +192,8 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copySummary: "Copy summary",
     copySummarySuccess: "Summary copied as Markdown.",
     copySummaryFailed: "Could not copy the summary.",
+    downloadSummary: "Download .md",
+    downloadSummarySuccess: "Board summary downloaded as Markdown.",
     copyApplicant: "Copy",
     copyApplicantSuccess: "Applicant copied to clipboard.",
     copyApplicantFailed: "Could not copy applicant.",
@@ -323,6 +327,8 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     copySummary: "Zusammenfassung kopieren",
     copySummarySuccess: "Zusammenfassung als Markdown kopiert.",
     copySummaryFailed: "Zusammenfassung konnte nicht kopiert werden.",
+    downloadSummary: ".md herunterladen",
+    downloadSummarySuccess: "Board-Zusammenfassung als Markdown heruntergeladen.",
     copyApplicant: "Kopieren",
     copyApplicantSuccess: "Bewerbung in die Zwischenablage kopiert.",
     copyApplicantFailed: "Bewerbung konnte nicht kopiert werden.",

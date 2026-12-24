@@ -13,7 +13,7 @@ import type { Applicant, Stage } from "./domain/schemas";
 import { useStoredState } from "./hooks/useStoredState";
 import { DEMO_TODAY } from "./lib/demo";
 import { resolveShortcut } from "./lib/shortcuts";
-import { boardSummaryMarkdown } from "./lib/boardMarkdown";
+import { boardSummaryMarkdown, downloadBoardMarkdown } from "./lib/boardMarkdown";
 import { downloadApplicantsCsv } from "./lib/csvExport";
 import {
   matchesFilters,
@@ -170,6 +170,12 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     );
   }
 
+  function downloadSummary() {
+    downloadBoardMarkdown(applicants, filters, strings, now);
+    setMoveMessage(null);
+    setStatusMessage(strings.downloadSummarySuccess);
+  }
+
   const pending = applicants.find((row) => row.id === pendingReject);
   const openApplicant = applicants.find((row) => row.id === openId);
 
@@ -260,6 +266,7 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
           onChange={updateFilters}
           strings={strings}
           onCopySummary={copySummary}
+          onDownloadSummary={downloadSummary}
           onOpenShortcuts={() => setShortcutsOpen(true)}
           searchRef={searchInputRef}
           onClearFilters={resetFilters}
