@@ -91,6 +91,7 @@ export function Toolbar({
           <option value="name">{strings.sortName}</option>
           <option value="rating">{strings.sortRating}</option>
           <option value="days">{strings.sortDays}</option>
+          <option value="applied">{strings.sortApplied}</option>
         </select>
       </label>
       {onClearFilters && activeCount > 0 && (

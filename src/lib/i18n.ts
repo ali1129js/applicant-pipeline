@@ -89,6 +89,7 @@ export interface UIStrings {
   sortName: string;
   sortRating: string;
   sortDays: string;
+  sortApplied: string;
   clearFilters: string;
   activeFilters: (count: number) => string;
   viewProfile: (name: string) => string;
@@ -228,6 +229,7 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     sortName: "Name",
     sortRating: "Rating",
     sortDays: "Days in stage",
+    sortApplied: "Applied date (newest first)",
     clearFilters: "Clear filters",
     activeFilters: (count) => (count === 1 ? "1 active filter" : `${count} active filters`),
     viewProfile: (name) => `View ${name}`,
@@ -363,6 +365,7 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     sortName: "Name",
     sortRating: "Bewertung",
     sortDays: "Tage in der Stufe",
+    sortApplied: "Bewerbungsdatum (neueste zuerst)",
     clearFilters: "Filter zurücksetzen",
     activeFilters: (count) => (count === 1 ? "1 aktiver Filter" : `${count} aktive Filter`),
     viewProfile: (name) => `${name} ansehen`,
