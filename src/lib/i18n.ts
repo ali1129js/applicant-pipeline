@@ -46,6 +46,9 @@ export interface UIStrings {
   importInvalid: (reason: string) => string;
   exportSuccess: string;
   exportCsv: string;
+  movedTo: (name: string, stage: string) => string;
+  undoMove: string;
+  undoMoveDone: (name: string) => string;
   printBoard: string;
   shortcutsButton: string;
   shortcutsTitle: string;
@@ -196,6 +199,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       `Could not import backup: ${reason}. Your current board was not changed.`,
     exportSuccess: "Board backup downloaded.",
     exportCsv: "Export CSV",
+    movedTo: (name, stage) => `${name} moved to ${stage}`,
+    undoMove: "Undo",
+    undoMoveDone: (name) => `Move of ${name} undone.`,
     printBoard: "Print board",
     shortcutsButton: "Shortcuts (?)",
     shortcutsTitle: "Keyboard shortcuts",
@@ -346,6 +352,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       `Backup konnte nicht importiert werden: ${reason}. Das aktuelle Board wurde nicht verändert.`,
     exportSuccess: "Board-Backup heruntergeladen.",
     exportCsv: "CSV exportieren",
+    movedTo: (name, stage) => `${name} nach ${stage} verschoben`,
+    undoMove: "Rückgängig",
+    undoMoveDone: (name) => `Verschieben von ${name} rückgängig gemacht.`,
     printBoard: "Board drucken",
     shortcutsButton: "Tastenkürzel (?)",
     shortcutsTitle: "Tastenkürzel",

@@ -44,6 +44,15 @@ import { MotionToggle } from "./theme/MotionToggle";
 import { ThemeSwitcher } from "./theme/ThemeSwitcher";
 import { applyMotion, applyTheme, prefersReducedMotion } from "./theme/themes";
 
+/** APP-32: the applicant as it was right before the latest successful stage move. */
+interface UndoableMove {
+  id: string;
+  before: Applicant;
+  to: Stage;
+}
+
+const UNDO_MOVE_MS = 10_000;
+
 interface AppProps {
   now?: Date;
   initialApplicants?: Applicant[];
@@ -72,6 +81,9 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
   const [confirmReset, setConfirmReset] = useState(false);
   const [pendingImport, setPendingImport] = useState<Applicant[] | null>(null);
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
+  const [undoMove, setUndoMove] = useState<UndoableMove | null>(null);
+  const [undoAnnouncement, setUndoAnnouncement] = useState("");
+  const undoTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [shortcutsOpen, setShortcutsOpen] = useState(false);
@@ -89,9 +101,26 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     searchInputRef.current?.focus();
   }
 
+  function clearUndoMove() {
+    clearTimeout(undoTimer.current);
+    setUndoMove(null);
+  }
+
   function commit(next: Applicant[]) {
     setApplicants(next);
     writeBoard(next);
+    // Any later board change ends the undo offer, so undo only ever reverts the latest move.
+    clearUndoMove();
+  }
+
+  useEffect(() => () => clearTimeout(undoTimer.current), []);
+
+  function undoLastMove() {
+    if (!undoMove) return;
+    const { id, before } = undoMove;
+    const restored = applicants.map((applicant) => (applicant.id === id ? before : applicant));
+    commit(restored);
+    setUndoAnnouncement(strings.undoMoveDone(before.name));
   }
 
   useEffect(() => applyTheme(theme), [theme]);
@@ -149,9 +178,16 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
       setMoveMessage(payload?.error ?? strings.moveError["already-there"]);
       return;
     }
+    const before = applicants.find((applicant) => applicant.id === id);
     commit(result.applicants);
     setMoveMessage(null);
     setPendingReject(null);
+    setUndoAnnouncement("");
+    if (before) {
+      setUndoMove({ id, before: structuredClone(before), to });
+      clearTimeout(undoTimer.current);
+      undoTimer.current = setTimeout(() => setUndoMove(null), UNDO_MOVE_MS);
+    }
   }
 
   function copySummary() {
@@ -281,6 +317,17 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             {statusMessage}
           </p>
         )}
+        {undoMove && (
+          <p className="board-note undo-move">
+            <span>{strings.movedTo(undoMove.before.name, strings.stageLabel[undoMove.to])}</span>{" "}
+            <button type="button" className="button" onClick={undoLastMove}>
+              {strings.undoMove}
+            </button>
+          </p>
+        )}
+        <p aria-live="polite" className="sr-only undo-move-live">
+          {undoAnnouncement}
+        </p>
         <Board
           applicants={applicants}
           now={now}
