@@ -98,6 +98,14 @@ export function removeNote(applicant: Applicant, noteId: string): Applicant {
   return { ...applicant, notes: applicant.notes.filter((note) => note.id !== noteId) };
 }
 
+/** APP-35: puts a deleted note back at its old index, or at the end if the list is shorter. */
+export function restoreNote(applicant: Applicant, note: Note, index: number): Applicant {
+  if (applicant.notes.some((existing) => existing.id === note.id)) return applicant;
+  const notes = [...applicant.notes];
+  notes.splice(Math.min(Math.max(index, 0), notes.length), 0, note);
+  return { ...applicant, notes };
+}
+
 export function setRating(applicant: Applicant, rating: 1 | 2 | 3 | 4 | 5): Applicant {
   return { ...applicant, rating };
 }

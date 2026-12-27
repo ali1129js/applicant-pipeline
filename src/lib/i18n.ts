@@ -120,6 +120,9 @@ export interface UIStrings {
   addNote: string;
   notePlaceholder: string;
   deleteNote: string;
+  noteDeleted: string;
+  undoDeleteNote: string;
+  noteRestored: string;
   editNote: string;
   editNoteLabel: string;
   saveNote: string;
@@ -278,6 +281,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     addNote: "Add note",
     notePlaceholder: "Write a note",
     deleteNote: "Delete note",
+    noteDeleted: "Note deleted.",
+    undoDeleteNote: "Undo",
+    noteRestored: "Note restored.",
     editNote: "Edit",
     editNoteLabel: "Edit note",
     saveNote: "Save",
@@ -432,6 +438,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     addNote: "Notiz hinzufügen",
     notePlaceholder: "Notiz schreiben",
     deleteNote: "Notiz löschen",
+    noteDeleted: "Notiz gelöscht.",
+    undoDeleteNote: "Rückgängig",
+    noteRestored: "Notiz wiederhergestellt.",
     editNote: "Bearbeiten",
     editNoteLabel: "Notiz bearbeiten",
     saveNote: "Speichern",

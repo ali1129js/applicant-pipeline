@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
-import type { Applicant } from "../domain/schemas";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
+import type { Applicant, Note } from "../domain/schemas";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
 import { formatApplicantPlainText } from "../lib/applicantText";
@@ -11,8 +11,11 @@ interface Props {
   locale: LocaleName;
   strings: UIStrings;
   onClose: () => void;
-  onAddNote: (body: string) => void;
-  onDeleteNote: (noteId: string) => void;
+  onAddNote: (body: string, reservedId?: string) => void;
+  onDeleteNote?: (noteId: string) => void;
+  /** APP-35: deletes a note and returns true when it was deleted, so the drawer can offer Undo. */
+  onDeleteNoteWithUndo?: (noteId: string) => boolean;
+  onRestoreNote?: (note: Note, index: number) => boolean;
   /** APP-28: replaces the body of one note; the note id and createdAt stay the same. */
   onEditNote?: (noteId: string, body: string) => void;
   onSetRating: (rating: 1 | 2 | 3 | 4 | 5) => void;
@@ -35,6 +38,8 @@ export function DetailDrawer({
   onClose,
   onAddNote,
   onDeleteNote,
+  onDeleteNoteWithUndo,
+  onRestoreNote,
   onEditNote,
   onSetRating,
 }: Props) {
@@ -54,6 +59,53 @@ export function DetailDrawer({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [draft, setDraft] = useState("");
   const editAreaRef = useRef<HTMLTextAreaElement>(null);
+  // APP-35: only the latest deleted note, kept in memory while this drawer is open.
+  const [deleted, setDeleted] = useState<{ note: Note; index: number } | null>(null);
+  const [restoredStatus, setRestoredStatus] = useState("");
+  const undoNoteRef = useRef<HTMLButtonElement>(null);
+  const editNoteRefs = useRef(new Map<string, HTMLButtonElement>());
+  const focusRestoredRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    if (deleted) undoNoteRef.current?.focus();
+  }, [deleted]);
+
+  useEffect(() => {
+    const id = focusRestoredRef.current;
+    if (id === null) return;
+    const button = editNoteRefs.current.get(id);
+    if (button) {
+      button.focus();
+      focusRestoredRef.current = null;
+    }
+  }, [applicant, deleted]);
+
+  function deleteNote(id: string) {
+    const index = applicant.notes.findIndex((item) => item.id === id);
+    const item = applicant.notes[index];
+    if (!onDeleteNoteWithUndo) {
+      onDeleteNote?.(id);
+      return;
+    }
+    const ok = onDeleteNoteWithUndo(id);
+    if (ok && item && onRestoreNote) {
+      setRestoredStatus("");
+      setDeleted({ note: item, index });
+    }
+  }
+
+  function undoDeleteNote() {
+    if (!deleted || !onRestoreNote) return;
+    if (applicant.notes.some((item) => item.id === deleted.note.id)) {
+      setDeleted(null);
+      return;
+    }
+    if (onRestoreNote(deleted.note, deleted.index)) {
+      focusRestoredRef.current = deleted.note.id;
+      setRestoredStatus(strings.noteRestored);
+    }
+    setDeleted(null);
+  }
 
   useEffect(() => {
     if (editingId !== null) editAreaRef.current?.focus();
@@ -134,7 +186,13 @@ export function DetailDrawer({
     downloadApplicantMarkdown(applicant, locale, strings);
     setDownloadStatus(strings.downloadApplicantMdSuccess);
   }
-  useFocusTrap(panelRef, true, onClose);
+  // Keep the focus trap stable across renders so it does not reset focus after note changes.
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+  const stableClose = useCallback(() => closeRef.current(), []);
+  useFocusTrap(panelRef, true, stableClose);
 
   return (
     <div className="drawer-backdrop" onClick={onClose}>
@@ -261,6 +319,23 @@ export function DetailDrawer({
 
         <section aria-labelledby="notes-h">
           <h3 id="notes-h">{strings.notesHeading}</h3>
+          {deleted ? (
+            <div className="note-actions">
+              <span>{strings.noteDeleted}</span>
+              <button ref={undoNoteRef} type="button" className="button" onClick={undoDeleteNote}>
+                {strings.undoDeleteNote}
+              </button>
+            </div>
+          ) : null}
+          {onRestoreNote ? (
+            <p
+              role="status"
+              aria-live="polite"
+              className={restoredStatus ? "drawer-status" : "sr-only"}
+            >
+              {restoredStatus}
+            </p>
+          ) : null}
           {applicant.notes.length === 0 ? (
             <p>{strings.notesEmpty}</p>
           ) : (
@@ -312,6 +387,10 @@ export function DetailDrawer({
                           <button
                             type="button"
                             className="button"
+                            ref={(el) => {
+                              if (el) editNoteRefs.current.set(item.id, el);
+                              else editNoteRefs.current.delete(item.id);
+                            }}
                             onClick={() => startEdit(item.id, item.body)}
                           >
                             {strings.editNote}
@@ -320,7 +399,7 @@ export function DetailDrawer({
                         <button
                           type="button"
                           className="button"
-                          onClick={() => onDeleteNote(item.id)}
+                          onClick={() => deleteNote(item.id)}
                         >
                           {strings.deleteNote}
                         </button>
@@ -337,7 +416,8 @@ export function DetailDrawer({
               event.preventDefault();
               const body = note.trim();
               if (!body) return;
-              onAddNote(body);
+              if (deleted) onAddNote(body, deleted.note.id);
+              else onAddNote(body);
               setNote("");
             }}
           >

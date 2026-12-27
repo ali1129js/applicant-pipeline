@@ -6,7 +6,7 @@ import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DetailDrawer } from "./components/DetailDrawer";
 import { ReasonDialog } from "./components/ReasonDialog";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
-import { type MoveError } from "./domain/moves";
+import { restoreNote, type MoveError } from "./domain/moves";
 import { runGraphql } from "./graphql/execute";
 import { generateApplicants } from "./domain/seed";
 import type { Applicant, Stage } from "./domain/schemas";
@@ -376,16 +376,41 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
       )}
       {openApplicant && (
         <DetailDrawer
+          key={openApplicant.id}
           applicant={openApplicant}
           locale={locale}
           strings={strings}
           onClose={() => setOpenId(null)}
-          onAddNote={(body) => {
+          onAddNote={(body, reservedId) => {
             const result = operate(
               `mutation ($id: ID!, $body: String!) { addNote(id: $id, body: $body) { id } }`,
               { id: openApplicant.id, body },
             );
-            if (!result.errors) commit(result.applicants);
+            if (result.errors) return;
+            // A new note must not reuse the id of a note that can still be restored.
+            const next =
+              reservedId === undefined
+                ? result.applicants
+                : result.applicants.map((row) => {
+                    if (
+                      row.id !== openApplicant.id ||
+                      row.notes.length <= openApplicant.notes.length
+                    )
+                      return row;
+                    const last = row.notes[row.notes.length - 1];
+                    if (!last || last.id !== reservedId) return row;
+                    const used = new Set([reservedId, ...row.notes.map((n) => n.id)]);
+                    let suffix = 2;
+                    while (used.has(reservedId + "-" + String(suffix))) suffix += 1;
+                    return {
+                      ...row,
+                      notes: [
+                        ...row.notes.slice(0, -1),
+                        { ...last, id: reservedId + "-" + String(suffix) },
+                      ],
+                    };
+                  });
+            commit(next);
           }}
           onEditNote={(noteId, body) => {
             const result = operate(
@@ -394,12 +419,25 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             );
             if (!result.errors) commit(result.applicants);
           }}
-          onDeleteNote={(noteId) => {
-            const result = operate(
+          onDeleteNoteWithUndo={(noteId) => {
+            const result = operate<{ removeNote: { id: string } | null }>(
               `mutation ($id: ID!, $noteId: ID!) { removeNote(id: $id, noteId: $noteId) { id } }`,
               { id: openApplicant.id, noteId },
             );
-            if (!result.errors) commit(result.applicants);
+            if (result.errors || !result.data?.removeNote) return false;
+            commit(result.applicants);
+            const after = result.applicants.find((row) => row.id === openApplicant.id);
+            return (
+              openApplicant.notes.some((n) => n.id === noteId) &&
+              after !== undefined &&
+              !after.notes.some((n) => n.id === noteId)
+            );
+          }}
+          onRestoreNote={(note, index) => {
+            const next = restoreNote(openApplicant, note, index);
+            if (next === openApplicant) return false;
+            commit(applicants.map((row) => (row.id === openApplicant.id ? next : row)));
+            return true;
           }}
           onSetRating={(rating) => {
             const result = operate(
