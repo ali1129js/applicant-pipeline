@@ -65,7 +65,14 @@ export function clearFilters(): BoardFilters {
 
 export function matchesFilters(applicant: Applicant, filters: BoardFilters): boolean {
   const query = filters.query.trim().toLowerCase();
-  if (query && !applicant.name.toLowerCase().includes(query)) return false;
+  // APP-34: literal match in the name, the email or any single note.
+  if (
+    query &&
+    ![applicant.name, applicant.email, ...applicant.notes.map((note) => note.body)].some((field) =>
+      field.toLowerCase().includes(query),
+    )
+  )
+    return false;
   if (filters.roleId !== "all" && applicant.roleId !== filters.roleId) return false;
   if (filters.rating !== "all" && applicant.rating !== filters.rating) return false;
   return true;
