@@ -2,7 +2,7 @@ import { daysInStage } from "../domain/moves";
 import { ROLE_IDS, type Applicant, type RoleId, type Stage } from "../domain/schemas";
 import { applicantsInStage } from "../domain/moves";
 
-export const SORTS = ["name", "rating", "days", "applied"] as const;
+export const SORTS = ["name", "rating", "days", "applied", "applied-oldest"] as const;
 export type SortKey = (typeof SORTS)[number];
 
 export interface BoardFilters {
@@ -82,6 +82,10 @@ export function sortApplicants(
     // APP-27: newest application first; ISO date-times sort correctly as strings.
     if (sort === "applied") {
       return b.appliedAt.localeCompare(a.appliedAt) || a.name.localeCompare(b.name);
+    }
+    // APP-33: oldest application first, with the same name tie-breaker.
+    if (sort === "applied-oldest") {
+      return a.appliedAt.localeCompare(b.appliedAt) || a.name.localeCompare(b.name);
     }
     if (sort === "days") {
       return daysInStage(b, now) - daysInStage(a, now) || a.name.localeCompare(b.name);

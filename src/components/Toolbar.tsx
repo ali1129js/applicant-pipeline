@@ -92,6 +92,7 @@ export function Toolbar({
           <option value="rating">{strings.sortRating}</option>
           <option value="days">{strings.sortDays}</option>
           <option value="applied">{strings.sortApplied}</option>
+          <option value="applied-oldest">{strings.sortAppliedOldest}</option>
         </select>
       </label>
       {onClearFilters && activeCount > 0 && (
