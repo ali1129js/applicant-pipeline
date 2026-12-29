@@ -45,6 +45,14 @@ export interface UIStrings {
   importSuccess: (count: number) => string;
   importInvalid: (reason: string) => string;
   exportSuccess: string;
+  saveFailed: string;
+  saveFailedDownload: string;
+  saveRetry: string;
+  recoveryCopied: string;
+  recoveryNotCopied: string;
+  recoveryUnavailable: string;
+  recoveryDownload: string;
+  recoveryRestore: string;
   exportCsv: string;
   movedTo: (name: string, stage: string) => string;
   undoMove: string;
@@ -205,6 +213,18 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     importInvalid: (reason) =>
       `Could not import backup: ${reason}. Your current board was not changed.`,
     exportSuccess: "Board backup downloaded.",
+    saveFailed:
+      "Your latest changes are not saved in this browser. Download a backup to keep them, or retry saving.",
+    saveFailedDownload: "Download current board",
+    saveRetry: "Retry saving",
+    recoveryCopied:
+      "The saved board could not be read. A copy of the original data was kept, and the demo board was loaded.",
+    recoveryNotCopied:
+      "The saved board could not be read, and no recovery copy could be saved. The original data stays unchanged until it can be copied.",
+    recoveryUnavailable:
+      "The browser storage could not be read. Changes to the board will not overwrite it until it can be read again.",
+    recoveryDownload: "Download original data",
+    recoveryRestore: "Restore a backup",
     exportCsv: "Export CSV",
     movedTo: (name, stage) => `${name} moved to ${stage}`,
     undoMove: "Undo",
@@ -365,6 +385,18 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     importInvalid: (reason) =>
       `Backup konnte nicht importiert werden: ${reason}. Das aktuelle Board wurde nicht verändert.`,
     exportSuccess: "Board-Backup heruntergeladen.",
+    saveFailed:
+      "Die letzten Änderungen sind in diesem Browser nicht gespeichert. Zum Behalten der Änderungen ein Backup herunterladen oder das Speichern erneut versuchen.",
+    saveFailedDownload: "Aktuelles Board herunterladen",
+    saveRetry: "Erneut speichern",
+    recoveryCopied:
+      "Das gespeicherte Board konnte nicht gelesen werden. Eine Kopie der Originaldaten wurde gesichert, und das Demo-Board wurde geladen.",
+    recoveryNotCopied:
+      "Das gespeicherte Board konnte nicht gelesen werden. Es konnte keine Sicherungskopie gespeichert werden. Die Originaldaten bleiben unverändert, bis sie kopiert werden können.",
+    recoveryUnavailable:
+      "Der Browserspeicher konnte nicht gelesen werden. Änderungen am Board werden erst gespeichert, wenn er wieder gelesen werden kann.",
+    recoveryDownload: "Originaldaten herunterladen",
+    recoveryRestore: "Backup wiederherstellen",
     exportCsv: "CSV exportieren",
     movedTo: (name, stage) => `${name} nach ${stage} verschoben`,
     undoMove: "Rückgängig",

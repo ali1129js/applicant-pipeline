@@ -143,12 +143,22 @@ export function downloadBoardBackup(
   now: Date = new Date(),
 ): void {
   const json = serializeBoardBackup(applicants, now);
-  const blob = new Blob([json], { type: "application/json" });
-  const url = URL.createObjectURL(blob);
   const day = now.toISOString().slice(0, 10);
+  downloadText(json, "application/json", `applicant-pipeline-backup-${day}.json`);
+}
+
+/** Download the unreadable stored value exactly as it was, without parsing or changing it. */
+export function downloadBoardRecovery(raw: string, now: Date = new Date()): void {
+  const day = now.toISOString().slice(0, 10);
+  downloadText(raw, "text/plain;charset=utf-8", `applicant-pipeline-recovery-${day}.txt`);
+}
+
+function downloadText(text: string, type: string, filename: string): void {
+  const blob = new Blob([text], { type });
+  const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `applicant-pipeline-backup-${day}.json`;
+  anchor.download = filename;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

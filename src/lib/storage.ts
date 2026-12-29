@@ -30,6 +30,7 @@ export const KEYS = {
   motion: "applicant-pipeline.v1.motion",
   locale: "applicant-pipeline.v1.locale",
   board: "applicant-pipeline.v1.board",
+  boardRecovery: "applicant-pipeline.v1.board.recovery",
 } as const;
 
 export const themeSchema = z.enum(THEME_NAMES);
@@ -80,6 +81,76 @@ export function readBoard(fallback: () => Applicant[]): Applicant[] {
   }
 }
 
-export function writeBoard(applicants: readonly Applicant[]): void {
-  writeStored(KEYS.board, applicants);
+export interface BoardRecovery {
+  /** The original raw value, or null when the browser storage itself could not be read. */
+  raw: string | null;
+  copied: boolean;
+}
+
+function isReadableBoard(raw: string): boolean {
+  try {
+    return applicantsSchema.safeParse(JSON.parse(raw)).success;
+  } catch {
+    return false;
+  }
+}
+
+/** Copy an unreadable value without replacing a different, earlier recovery copy. */
+function preserveUnreadableBoard(raw: string): boolean {
+  try {
+    let key: string = KEYS.boardRecovery;
+    for (let index = 2; ; index += 1) {
+      const existing = localStorage.getItem(key);
+      if (existing === raw) return true;
+      if (existing === null) {
+        localStorage.setItem(key, raw);
+        return localStorage.getItem(key) === raw;
+      }
+      key = `${KEYS.boardRecovery}.${index}`;
+    }
+  } catch {
+    return false;
+  }
+}
+
+/** Open the board and preserve unreadable data before anything can write to it. */
+export function openBoard(fallback: () => Applicant[]): {
+  applicants: Applicant[];
+  recovery: BoardRecovery | null;
+} {
+  let raw: string | null;
+  try {
+    raw = localStorage.getItem(KEYS.board);
+  } catch {
+    return { applicants: fallback(), recovery: { raw: null, copied: false } };
+  }
+  if (raw === null) return { applicants: fallback(), recovery: null };
+  try {
+    const parsed = applicantsSchema.safeParse(JSON.parse(raw));
+    if (parsed.success) return { applicants: parsed.data, recovery: null };
+  } catch {
+    /* Invalid JSON is preserved below. */
+  }
+  return {
+    applicants: fallback(),
+    recovery: { raw, copied: preserveUnreadableBoard(raw) },
+  };
+}
+
+/** APP-37: returns false when the board could not be saved. Unreadable data is never lost. */
+export function writeBoard(applicants: readonly Applicant[], preserveExisting = false): boolean {
+  try {
+    const raw = localStorage.getItem(KEYS.board);
+    if (
+      raw !== null &&
+      (preserveExisting || !isReadableBoard(raw)) &&
+      !preserveUnreadableBoard(raw)
+    ) {
+      return false;
+    }
+    localStorage.setItem(KEYS.board, JSON.stringify(applicants));
+    return true;
+  } catch {
+    return false;
+  }
 }

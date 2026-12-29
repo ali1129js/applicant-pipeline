@@ -569,3 +569,11 @@ textarea {
 .note-form.note-edit {
   margin-top: 0;
 }
+.storage-alert p {
+  margin: 0 0 0.6rem;
+}
+.storage-alert-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

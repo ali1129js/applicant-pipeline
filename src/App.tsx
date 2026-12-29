@@ -32,13 +32,14 @@ import {
   downloadBoardBackup,
   localeSchema,
   motionSchema,
+  openBoard,
   parseBoardBackup,
-  readBoard,
   readFileText,
   themeSchema,
   writeBoard,
 } from "./lib/storage";
 import type { LocaleName, MotionName, ThemeName } from "./lib/types";
+import { downloadBoardRecovery } from "./lib/boardBackup";
 import { LocaleToggle } from "./theme/LocaleToggle";
 import { MotionToggle } from "./theme/MotionToggle";
 import { ThemeSwitcher } from "./theme/ThemeSwitcher";
@@ -73,9 +74,12 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
   const reducedMotion = prefersReducedMotion();
   const strings = STRINGS[locale];
   const seedBoard = () => generateApplicants({ referenceDate: DEMO_TODAY });
-  const [applicants, setApplicants] = useState<Applicant[]>(
-    () => initialApplicants ?? readBoard(seedBoard),
+  const [initialBoard] = useState(() =>
+    initialApplicants ? { applicants: initialApplicants, recovery: null } : openBoard(seedBoard),
   );
+  const [applicants, setApplicants] = useState<Applicant[]>(initialBoard.applicants);
+  const [recovery, setRecovery] = useState(initialBoard.recovery);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [moveMessage, setMoveMessage] = useState<string | null>(null);
   const [pendingReject, setPendingReject] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -106,11 +110,23 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
     setUndoMove(null);
   }
 
-  function commit(next: Applicant[]) {
+  function save(next: Applicant[]): boolean {
+    // If the storage could not be read at startup, keep whatever it holds before replacing it.
+    const unreadableStorage = recovery !== null && recovery.raw === null && !recovery.copied;
+    const saved = unreadableStorage ? writeBoard(next, true) : writeBoard(next);
+    setSaveFailed(!saved);
+    if (saved && recovery && !recovery.copied) {
+      setRecovery(recovery.raw === null ? null : { ...recovery, copied: true });
+    }
+    return saved;
+  }
+
+  function commit(next: Applicant[]): boolean {
     setApplicants(next);
-    writeBoard(next);
+    const saved = save(next);
     // Any later board change ends the undo offer, so undo only ever reverts the latest move.
     clearUndoMove();
+    return saved;
   }
 
   useEffect(() => () => clearTimeout(undoTimer.current), []);
@@ -294,6 +310,56 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
         </div>
       </header>
       <main id="main" className="app-main" tabIndex={-1}>
+        {recovery && (
+          <div role="alert" className="move-alert storage-alert">
+            <p>
+              {recovery.raw === null
+                ? strings.recoveryUnavailable
+                : recovery.copied
+                  ? strings.recoveryCopied
+                  : strings.recoveryNotCopied}
+            </p>
+            <div className="storage-alert-actions">
+              {recovery.raw !== null && (
+                <button
+                  type="button"
+                  className="button"
+                  onClick={() => downloadBoardRecovery(recovery.raw ?? "", now)}
+                >
+                  {strings.recoveryDownload}
+                </button>
+              )}
+              <button
+                type="button"
+                className="button"
+                onClick={() => fileInputRef.current?.click()}
+              >
+                {strings.recoveryRestore}
+              </button>
+            </div>
+          </div>
+        )}
+        {saveFailed && (
+          <div role="alert" className="move-alert storage-alert">
+            <p>{strings.saveFailed}</p>
+            <div className="storage-alert-actions">
+              <button
+                type="button"
+                className="button"
+                onClick={() => {
+                  downloadBoardBackup(applicants, now);
+                  setMoveMessage(null);
+                  setStatusMessage(strings.exportSuccess);
+                }}
+              >
+                {strings.saveFailedDownload}
+              </button>
+              <button type="button" className="button" onClick={() => save(applicants)}>
+                {strings.saveRetry}
+              </button>
+            </div>
+          </div>
+        )}
         <p className="board-note">{strings.fictionalNote}</p>
         <StatsStrip applicants={applicants} now={now} strings={strings} />
         <h2 className="board-heading">{strings.boardHeading}</h2>
@@ -346,8 +412,8 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
           cancelLabel={strings.resetCancel}
           onCancel={() => setPendingImport(null)}
           onConfirm={() => {
-            commit(pendingImport);
-            setStatusMessage(strings.importSuccess(pendingImport.length));
+            const saved = commit(pendingImport);
+            setStatusMessage(saved ? strings.importSuccess(pendingImport.length) : null);
             setMoveMessage(null);
             setPendingImport(null);
             setPendingReject(null);
