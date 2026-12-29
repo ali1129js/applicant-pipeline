@@ -1,6 +1,6 @@
 import type { RefObject } from "react";
 import { ROLE_IDS } from "../domain/schemas";
-import { activeFilterCount } from "../lib/filters";
+import { activeFilterCount, parseWaiting } from "../lib/filters";
 import type { BoardFilters, SortKey } from "../lib/filters";
 import type { UIStrings } from "../lib/i18n";
 
@@ -80,6 +80,17 @@ export function Toolbar({
               {strings.rating(value)}
             </option>
           ))}
+        </select>
+      </label>
+      <label className="toolbar-field">
+        <span>{strings.filterWaiting}</span>
+        <select
+          value={String(filters.waiting)}
+          onChange={(event) => onChange({ ...filters, waiting: parseWaiting(event.target.value) })}
+        >
+          <option value="all">{strings.filterAll}</option>
+          <option value="7">{strings.filterWaiting7}</option>
+          <option value="14">{strings.filterWaiting14}</option>
         </select>
       </label>
       <label className="toolbar-field">

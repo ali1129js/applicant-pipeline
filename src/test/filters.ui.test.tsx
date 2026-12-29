@@ -26,6 +26,7 @@ describe("search, filters and URL", () => {
         query: sample.name,
         roleId: "all",
         rating: "all",
+        waiting: "all",
         sort: "name",
       }),
     );

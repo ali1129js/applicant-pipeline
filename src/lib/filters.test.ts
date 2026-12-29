@@ -20,6 +20,7 @@ describe("filter URL state", () => {
       query: "mira",
       roleId: "frontend-engineer" as const,
       rating: 4 as const,
+      waiting: "all" as const,
       sort: "days" as const,
     };
     expect(parseFilters(serializeFilters(filters))).toEqual(filters);
@@ -82,7 +83,13 @@ describe("activeFilterCount and clearFilters (APP-25)", () => {
   it("counts each changed control once", () => {
     expect(activeFilterCount({ ...DEFAULT_FILTERS, sort: "rating" })).toBe(1);
     expect(
-      activeFilterCount({ query: "mira", roleId: "frontend-engineer", rating: 5, sort: "days" }),
+      activeFilterCount({
+        query: "mira",
+        roleId: "frontend-engineer",
+        rating: 5,
+        waiting: "all",
+        sort: "days",
+      }),
     ).toBe(4);
   });
 

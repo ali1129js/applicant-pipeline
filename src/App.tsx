@@ -241,7 +241,7 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
             className="button"
             onClick={() => {
               const filtered = sortApplicants(
-                applicants.filter((applicant) => matchesFilters(applicant, filters)),
+                applicants.filter((applicant) => matchesFilters(applicant, filters, now)),
                 filters.sort,
                 now,
               );

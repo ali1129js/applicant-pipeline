@@ -1,14 +1,27 @@
 import { daysInStage } from "../domain/moves";
 import { ROLE_IDS, type Applicant, type RoleId, type Stage } from "../domain/schemas";
 import { applicantsInStage } from "../domain/moves";
+import { DEMO_TODAY } from "./demo";
 
 export const SORTS = ["name", "rating", "days", "applied", "applied-oldest"] as const;
 export type SortKey = (typeof SORTS)[number];
+
+export type WaitingFilter = 7 | 14 | "all";
+
+const ACTIVE_STAGES: readonly Stage[] = ["applied", "screening", "interview", "offer"];
+
+/** Only the exact URL values "7" and "14" enable the waiting filter. */
+export function parseWaiting(raw: string | null): WaitingFilter {
+  if (raw === "7") return 7;
+  if (raw === "14") return 14;
+  return "all";
+}
 
 export interface BoardFilters {
   query: string;
   roleId: RoleId | "all";
   rating: 1 | 2 | 3 | 4 | 5 | "all";
+  waiting: WaitingFilter;
   sort: SortKey;
 }
 
@@ -16,6 +29,7 @@ export const DEFAULT_FILTERS: BoardFilters = {
   query: "",
   roleId: "all",
   rating: "all",
+  waiting: "all",
   sort: "name",
 };
 
@@ -34,7 +48,8 @@ export function parseFilters(search: string): BoardFilters {
   const sort: SortKey = (SORTS as readonly string[]).includes(sortRaw ?? "")
     ? (sortRaw as SortKey)
     : "name";
-  return { query, roleId, rating, sort };
+  const waiting = parseWaiting(params.get("waiting"));
+  return { query, roleId, rating, waiting, sort };
 }
 
 export function serializeFilters(filters: BoardFilters): string {
@@ -43,17 +58,19 @@ export function serializeFilters(filters: BoardFilters): string {
   if (query) params.set("q", query);
   if (filters.roleId !== "all") params.set("role", filters.roleId);
   if (filters.rating !== "all") params.set("rating", String(filters.rating));
+  if (filters.waiting !== "all") params.set("waiting", String(filters.waiting));
   if (filters.sort !== "name") params.set("sort", filters.sort);
   const text = params.toString();
   return text ? `?${text}` : "";
 }
 
-/** Number of toolbar controls that differ from the defaults (search, role, rating, sort). */
+/** Number of toolbar controls that differ from the defaults (search, role, rating, waiting, sort). */
 export function activeFilterCount(filters: BoardFilters): number {
   let count = 0;
   if (filters.query.trim()) count += 1;
   if (filters.roleId !== DEFAULT_FILTERS.roleId) count += 1;
   if (filters.rating !== DEFAULT_FILTERS.rating) count += 1;
+  if (filters.waiting !== DEFAULT_FILTERS.waiting) count += 1;
   if (filters.sort !== DEFAULT_FILTERS.sort) count += 1;
   return count;
 }
@@ -63,7 +80,11 @@ export function clearFilters(): BoardFilters {
   return { ...DEFAULT_FILTERS };
 }
 
-export function matchesFilters(applicant: Applicant, filters: BoardFilters): boolean {
+export function matchesFilters(
+  applicant: Applicant,
+  filters: BoardFilters,
+  now: Date = DEMO_TODAY,
+): boolean {
   const query = filters.query.trim().toLowerCase();
   // APP-34: literal match in the name, the email or any single note.
   if (
@@ -75,6 +96,11 @@ export function matchesFilters(applicant: Applicant, filters: BoardFilters): boo
     return false;
   if (filters.roleId !== "all" && applicant.roleId !== filters.roleId) return false;
   if (filters.rating !== "all" && applicant.rating !== filters.rating) return false;
+  if (
+    filters.waiting !== "all" &&
+    (!ACTIVE_STAGES.includes(applicant.stage) || daysInStage(applicant, now) < filters.waiting)
+  )
+    return false;
   return true;
 }
 
@@ -109,7 +135,7 @@ export function visibleInStage(
   now: Date,
 ): Applicant[] {
   return sortApplicants(
-    applicantsInStage(applicants, stage).filter((row) => matchesFilters(row, filters)),
+    applicantsInStage(applicants, stage).filter((row) => matchesFilters(row, filters, now)),
     filters.sort,
     now,
   );

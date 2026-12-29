@@ -15,7 +15,7 @@ export function boardSummaryMarkdown(
   now: Date,
 ): string {
   const filtered = sortApplicants(
-    applicants.filter((applicant) => matchesFilters(applicant, filters)),
+    applicants.filter((applicant) => matchesFilters(applicant, filters, now)),
     filters.sort,
     now,
   );

@@ -9,6 +9,7 @@ const defaultFilters = {
   query: "",
   roleId: "all" as const,
   rating: "all" as const,
+  waiting: "all" as const,
   sort: "name" as const,
 };
 

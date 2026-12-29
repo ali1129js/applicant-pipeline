@@ -99,6 +99,9 @@ export interface UIStrings {
   filterRole: string;
   filterRating: string;
   filterAll: string;
+  filterWaiting: string;
+  filterWaiting7: string;
+  filterWaiting14: string;
   sortBy: string;
   sortName: string;
   sortRating: string;
@@ -260,6 +263,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     filterRole: "Role",
     filterRating: "Rating",
     filterAll: "All",
+    filterWaiting: "Time in stage",
+    filterWaiting7: "7+ days",
+    filterWaiting14: "14+ days",
     sortBy: "Sort",
     sortName: "Name",
     sortRating: "Rating",
@@ -417,6 +423,9 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
     filterRole: "Rolle",
     filterRating: "Bewertung",
     filterAll: "Alle",
+    filterWaiting: "Zeit in der Phase",
+    filterWaiting7: "Ab 7 Tagen",
+    filterWaiting14: "Ab 14 Tagen",
     sortBy: "Sortierung",
     sortName: "Name",
     sortRating: "Bewertung",
