@@ -187,6 +187,7 @@ export function generateApplicants(options: SeedOptions = {}): Applicant[] {
         : [];
 
     const applicant: Applicant = {
+      interviews: [],
       id: `app-${String(i + 1).padStart(2, "0")}`,
       name,
       email,

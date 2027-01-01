@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
-import type { Applicant, Note } from "../domain/schemas";
+import type { Applicant, Interview, Note } from "../domain/schemas";
+import { ApplicantInterviews } from "./Interviews";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import type { LocaleName } from "../lib/types";
 import { formatApplicantPlainText } from "../lib/applicantText";
@@ -19,6 +20,9 @@ interface Props {
   /** APP-28: replaces the body of one note; the note id and createdAt stay the same. */
   onEditNote?: (noteId: string, body: string) => void;
   onSetRating: (rating: 1 | 2 | 3 | 4 | 5) => void;
+  applicants?: Applicant[];
+  interviewNow?: Date;
+  onInterviewsChange?: (interviews: Interview[]) => void;
 }
 
 function formatDate(value: string, locale: LocaleName): string {
@@ -42,6 +46,9 @@ export function DetailDrawer({
   onRestoreNote,
   onEditNote,
   onSetRating,
+  applicants,
+  interviewNow,
+  onInterviewsChange,
 }: Props) {
   const titleId = useId();
   const noteId = useId();
@@ -283,6 +290,16 @@ export function DetailDrawer({
             <strong>{strings.stageLabel[applicant.stage]}</strong>
           </p>
         </section>
+
+        {onInterviewsChange && interviewNow && (
+          <ApplicantInterviews
+            applicant={applicant}
+            applicants={applicants ?? [applicant]}
+            now={interviewNow}
+            locale={locale}
+            onChange={onInterviewsChange}
+          />
+        )}
 
         <section aria-labelledby="rating-h">
           <h3 id="rating-h">{strings.ratingLabel}</h3>

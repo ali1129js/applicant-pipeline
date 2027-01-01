@@ -29,6 +29,14 @@ export const stageEventSchema = z.object({
 });
 export type StageEvent = z.infer<typeof stageEventSchema>;
 
+export const interviewSchema = z.object({
+  id: z.string().min(1),
+  startsAt: z.iso.datetime(),
+  durationMinutes: z.number().int().min(1).max(1440),
+  note: z.string().default(""),
+});
+export type Interview = z.infer<typeof interviewSchema>;
+
 export const applicantSchema = z
   .object({
     id: z.string().min(1),
@@ -41,6 +49,7 @@ export const applicantSchema = z
     stageEnteredAt: z.iso.datetime(),
     notes: z.array(noteSchema),
     history: z.array(stageEventSchema).min(1),
+    interviews: z.array(interviewSchema).default(() => []),
     rejectionReason: z.string().min(1).optional(),
   })
   .superRefine((value, ctx) => {

@@ -501,3 +501,59 @@ export const STRINGS: Record<LocaleName, UIStrings> = {
       "Board-Änderungen laufen über ein GraphQL-Schema im Browser. Es gibt keinen Server.",
   },
 };
+
+const interviewEn = {
+  heading: "Interviews",
+  upcoming: "Upcoming interviews",
+  history: "Earlier interviews",
+  add: "Add interview",
+  edit: "Edit interview",
+  cancel: "Cancel interview",
+  discard: "Discard changes",
+  save: "Save interview",
+  saveAnyway: "Save interview anyway",
+  date: "Date",
+  time: "Start time",
+  duration: "Duration (minutes)",
+  note: "Interviewer or location (optional)",
+  localTime: "Times are in your local time zone.",
+  invalidDate: "Enter a valid date.",
+  invalidTime: "Enter a valid start time.",
+  invalidDuration: "Enter a whole number of minutes from 1 to 1440.",
+  none: "No interviews scheduled.",
+  noUpcoming: "No upcoming interviews.",
+  closed: "This applicant is hired or rejected. Their interviews are kept as earlier records.",
+  minutes: "min",
+  warning:
+    "This interview overlaps with an interview for another applicant. You can still save it.",
+};
+
+export const INTERVIEW_STRINGS: Record<LocaleName, typeof interviewEn> = {
+  en: interviewEn,
+  de: {
+    heading: "Vorstellungsgespräche",
+    upcoming: "Anstehende Vorstellungsgespräche",
+    history: "Frühere Vorstellungsgespräche",
+    add: "Vorstellungsgespräch hinzufügen",
+    edit: "Vorstellungsgespräch bearbeiten",
+    cancel: "Vorstellungsgespräch absagen",
+    discard: "Änderungen verwerfen",
+    save: "Vorstellungsgespräch speichern",
+    saveAnyway: "Trotzdem speichern",
+    date: "Datum",
+    time: "Startzeit",
+    duration: "Dauer (Minuten)",
+    note: "Gesprächspartner oder Ort (optional)",
+    localTime: "Die Zeiten entsprechen Ihrer lokalen Zeitzone.",
+    invalidDate: "Geben Sie ein gültiges Datum ein.",
+    invalidTime: "Geben Sie eine gültige Startzeit ein.",
+    invalidDuration: "Geben Sie eine ganze Minutenzahl von 1 bis 1440 ein.",
+    none: "Keine Vorstellungsgespräche geplant.",
+    noUpcoming: "Keine anstehenden Vorstellungsgespräche.",
+    closed:
+      "Diese Person wurde eingestellt oder abgelehnt. Ihre Vorstellungsgespräche bleiben als frühere Einträge erhalten.",
+    minutes: "Min.",
+    warning:
+      "Dieses Vorstellungsgespräch überschneidet sich mit einem Gespräch einer anderen Person. Sie können trotzdem speichern.",
+  },
+};

@@ -14,6 +14,7 @@ A hiring pipeline board for the fictional company **Demo Talent GmbH**. Every ap
 - Cards can be moved by drag and drop or with a labelled stage select, so the board stays usable from the keyboard.
 - Rejecting someone asks for a reason. Hired is a terminal stage.
 - A detail drawer shows the profile, stage history, notes and rating. Focus stays in the drawer and Escape closes it.
+- The detail drawer can schedule, edit and cancel interviews, and an Upcoming interviews panel lists future ones.
 - Search, role and rating filters, and in-column sort. The filter state is kept in the URL so a view can be shared.
 - A stats strip shows funnel conversion, median days in each stage and counts by role.
 - The board is saved in this browser (`localStorage`, checked with Zod). "Reset demo" asks for confirmation first.

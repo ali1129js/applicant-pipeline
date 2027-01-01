@@ -4,6 +4,7 @@ import { StatsStrip } from "./components/StatsStrip";
 import { Toolbar } from "./components/Toolbar";
 import { ConfirmDialog } from "./components/ConfirmDialog";
 import { DetailDrawer } from "./components/DetailDrawer";
+import { UpcomingInterviews } from "./components/Interviews";
 import { ReasonDialog } from "./components/ReasonDialog";
 import { ShortcutsDialog } from "./components/ShortcutsDialog";
 import { restoreNote, type MoveError } from "./domain/moves";
@@ -59,7 +60,14 @@ interface AppProps {
   initialApplicants?: Applicant[];
 }
 
-export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
+export function App({ now = DEMO_TODAY, now: explicitNow, initialApplicants }: AppProps) {
+  // Interviews use the real clock; the demo date only fixes the seeded board.
+  const [clock, setClock] = useState(() => new Date());
+  const interviewNow = explicitNow ?? clock;
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(new Date()), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
   const [theme, setTheme] = useStoredState<ThemeName>(KEYS.theme, themeSchema, defaultTheme());
   const [motion, setMotion] = useStoredState<MotionName>(
     KEYS.motion,
@@ -362,6 +370,13 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
         )}
         <p className="board-note">{strings.fictionalNote}</p>
         <StatsStrip applicants={applicants} now={now} strings={strings} />
+        <UpcomingInterviews
+          applicants={applicants}
+          now={interviewNow}
+          locale={locale}
+          strings={strings}
+          onOpen={setOpenId}
+        />
         <h2 className="board-heading">{strings.boardHeading}</h2>
         <Toolbar
           filters={filters}
@@ -444,6 +459,14 @@ export function App({ now = DEMO_TODAY, initialApplicants }: AppProps) {
         <DetailDrawer
           key={openApplicant.id}
           applicant={openApplicant}
+          applicants={applicants}
+          interviewNow={interviewNow}
+          onInterviewsChange={(interviews) => {
+            setClock(new Date());
+            commit(
+              applicants.map((row) => (row.id === openApplicant.id ? { ...row, interviews } : row)),
+            );
+          }}
           locale={locale}
           strings={strings}
           onClose={() => setOpenId(null)}

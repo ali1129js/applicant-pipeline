@@ -6,6 +6,7 @@ import type { Applicant } from "../domain/schemas";
 import { STRINGS } from "../lib/i18n";
 
 const applicant: Applicant = {
+  interviews: [],
   id: "app-1",
   name: "Maya Lin",
   email: "maya@example.com",

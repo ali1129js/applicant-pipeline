@@ -15,6 +15,7 @@ const AT = new Date("2026-11-22T12:00:00.000Z");
 
 function sample(over: Partial<Applicant> = {}): Applicant {
   const base: Applicant = {
+    interviews: [],
     id: "app-01",
     name: "Mira Adler",
     email: "mira.adler@example.com",

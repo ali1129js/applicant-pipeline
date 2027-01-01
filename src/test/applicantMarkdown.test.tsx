@@ -7,6 +7,7 @@ import { applicantMarkdown, applicantMarkdownFileName } from "../lib/applicantMa
 import { STRINGS } from "../lib/i18n";
 
 const baseApplicant: Applicant = {
+  interviews: [],
   id: "app-1",
   name: "Maya Lin",
   email: "maya@example.com",
